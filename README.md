@@ -52,7 +52,6 @@ Noesis keeps everything on the paper. It walks you through three passes: get the
 - **Outline with progress.** Sections come from the PDF's bookmarks or are detected from the layout. Tick them off as you go.
 - **Translation without an AI key.** A built-in machine translation, plus phonetics and word senses for single words.
 
-<img src="docs/screenshots/translation.jpg" alt="Full-text translation aligned paragraph by paragraph beside the original page" width="720">
 
 ### 3 · Done — say it out loud
 
