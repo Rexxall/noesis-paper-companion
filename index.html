@@ -941,6 +941,14 @@
     .xp-sig .xp-box.rowbox { box-shadow:0 0 0 1.25px rgba(200,41,28,.75); }
     .xp-quote { margin-top:10px; font:var(--xp-quote); color:var(--xp-ink); padding:10px 12px; border-radius:6px; background:var(--xp-quote-bg); overflow-wrap:anywhere; }
     .xp-quote mark { background:var(--xp-hl); color:inherit; border-radius:2px; padding:0 1px; }
+    .xp-quote .xp-gap { color:var(--xp-mute); }
+    .xp-tq { font-size:13px; line-height:1.5; }
+    .xp-tq .cap { font-weight:600; margin-bottom:6px; }
+    .xp-tq table { border-collapse:collapse; width:100%; }
+    .xp-tq td { vertical-align:top; padding:4px 10px 4px 0; border-top:1px solid var(--xp-line); }
+    .xp-tq td:first-child { white-space:nowrap; color:var(--xp-ink2); font-weight:500; width:1%; }
+    .xp-tq tr.hit td { background:var(--xp-hl); }
+    .xp-tq tr.hit td:first-child { box-shadow:inset 3px 0 0 color-mix(in srgb, var(--xp-cov-y) 80%, transparent); padding-left:8px; color:var(--xp-ink); }
     .xp-quote.table { font:12.5px/1.6 var(--xp-mono); white-space:pre-wrap; }
     .xp-tr { margin-top:8px; font-size:13.5px; color:var(--xp-ink2); line-height:1.6; }
     .xp-tr.wait { color:var(--xp-mute); }
@@ -7226,20 +7234,47 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const acts = [["s", "支持", "S"], ["x", "相反", "X"], ["n", "无关", "␣"]].map(([v, label, key]) => `<button class="xp-act" data-v="${v}" aria-pressed="${p.v === v}">${esc(T(label))}<kbd>${key}</kbd></button>`).join("");
         const conflicts = (S.conflicts || []).filter((c) => c.a === p.cite || c.b === p.cite || (!/\d/.test(c.a) && c.a === d.tag) || (!/\d/.test(c.b) && c.b === d.tag));
         const flags = conflicts.map((c) => { const other = c.a === p.cite || c.a === d.tag ? c.b : c.a; const od = citeMap()[other] ? docOf(citeMap()[other].doc)?.label : (S.docs.find((x) => x.tag === other)?.label || other); return `<div class="xp-flag">⚑ 和 ${esc(od)} 不一样：${esc(c.what)}</div>`; }).join("");
-        let body = "";
-        if (d.kind === "pdf" && p.box) body = `<div class="xp-crop wait" data-pid="${p.id}" title="看原页"></div>`;
+        let body = "", moreBtn = "";
+        if (d.kind === "pdf" && p.box && p.kind === "table") body = `<div class="xp-crop wait" data-pid="${p.id}" title="看原页"></div>`;
         else if (p.kind === "table") {
           const rows = p.rowsText || [];
           const hits = new Set(p.hitRows || []);
           const keep = rows.length > 14 && hits.size ? rows.map((r, k) => ([...hits].some((h) => Math.abs(h - k) <= 2) ? k : -1)).filter((k) => k >= 0) : rows.map((_, k) => k);
-          body = `<div class="xp-quote table">${p.capText ? `${esc(p.capText)}\n` : ""}${keep.map((k) => (hits.has(k) ? `<mark>${esc(rows[k])}</mark>` : esc(rows[k]))).join("\n")}</div>`;
-        } else body = `<div class="xp-quote">${markText(p.text)}</div>`;
+          const cells = (r) => r.split(/\s+\|\s*|\s*\|\s+/).map((c) => `<td>${esc(c.trim())}</td>`).join("");
+          body = `<div class="xp-quote xp-tq">${p.capText ? `<div class="cap">${esc(p.capText)}</div>` : ""}<table>${keep.map((k) => `<tr${hits.has(k) ? ' class="hit"' : ""}>${cells(rows[k])}</tr>`).join("")}</table></div>`;
+        } else {
+          const ex = openFull.has(p.id) ? null : excerpt(p.text);
+          body = `<div class="xp-quote">${ex ? ex.html : markText(p.text)}</div>`;
+          if (ex) moreBtn = `<button data-t="full">${esc(T("全段"))}</button>`;
+          else if (openFull.has(p.id)) moreBtn = `<button data-t="full">${esc(T("收起"))}</button>`;
+        }
         const tr = p.tr ? `<div class="xp-tr${p.tr === "…" ? " wait" : ""}">${p.tr === "…" ? "正在翻译…" : esc(p.tr)}</div>` : "";
         return `<article class="xp-card${p.v === "n" ? " is-n" : ""}${p.id === focusId ? " is-focus" : ""}" data-id="${p.id}" tabindex="-1">
           <div class="xp-meta"><input type="checkbox" class="xp-pick" aria-label="勾选并排看" ${S.picks.includes(p.id) ? "checked" : ""}><span class="src">${esc(d.label)}</span><span class="loc">${esc(loc)}</span>${d.kind === "web" ? `<span class="xp-nopage">${esc(T("无页码 · 网页全文"))}</span>` : ""}${p.cite && p.v && p.v !== "n" ? `<span class="xp-cite">${esc(p.cite)}</span>` : ""}<span class="xp-acts">${acts}</span></div>
           ${body}${tr}${flags}
-          <div class="xp-tools">${p.tr ? "" : `<button data-t="tr">${esc(T("译"))}</button>`}<button data-t="page">${esc(T("看原页"))}</button></div>
+          <div class="xp-tools">${p.tr ? "" : `<button data-t="tr">${esc(T("译"))}</button>`}${moreBtn}<button data-t="page">${esc(T("看原页"))}</button></div>
         </article>`;
+      }
+      const openFull = new Set();
+      // long paragraphs: keep the sentences that hit, plus one either side; the rest folds behind "全段"
+      function excerpt(text) {
+        if (!text || text.length < 520) return null;
+        const ss = text.split(/(?<=[.!?。！？])\s+(?=[A-Z(“"\[])/).reduce((a, x) => {
+          // "et al. 2018", "e.g. sleep", "p. 6", "Fig. 2" are not sentence ends
+          if (a.length && /(?:\bal|\be\.g|\bi\.e|\bpp?|\bFigs?|\bvs|\bcf|\bNo|\bca|\bapprox|\bEq)\.$/.test(a[a.length - 1])) a[a.length - 1] += " " + x; else a.push(x);
+          return a;
+        }, []).map((x) => x.trim()).filter(Boolean);
+        if (ss.length < 4) return null;
+        const res = kwRegexes(keywords());
+        const hit = ss.map((x) => res.some((re) => { re.lastIndex = 0; return re.test(x); }));
+        const keep = new Set();
+        hit.forEach((h, i) => { if (h) [i - 1, i, i + 1].forEach((k) => k >= 0 && k < ss.length && keep.add(k)); });
+        if (!keep.size) [0, 1, 2].forEach((k) => keep.add(k));
+        if (keep.size >= ss.length - 1) return null;
+        let html = "", prev = -1;
+        [...keep].sort((a, b) => a - b).forEach((k) => { if (k !== prev + 1) html += '<span class="xp-gap">…</span> '; html += markText(ss[k]) + " "; prev = k; });
+        if (prev < ss.length - 1) html += '<span class="xp-gap">…</span>';
+        return { html };
       }
       function markText(text) {
         const res = kwRegexes(keywords());
@@ -7567,6 +7602,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const act = t.closest(".xp-act"); if (act) { focusId = id; setVerdict(id, act.dataset.v); return; }
         const tool = t.closest("[data-t]");
         if (tool?.dataset.t === "tr") { translate(id); return; }
+        if (tool?.dataset.t === "full") { openFull.has(id) ? openFull.delete(id) : openFull.add(id); renderStream(); return; }
         if (tool?.dataset.t === "page" || t.closest(".xp-crop")) { openCompare([id]); return; }
         if (focusId !== id) { focusId = id; stream.querySelectorAll(".xp-card").forEach((c) => c.classList.toggle("is-focus", c.dataset.id === focusId)); }
       });
