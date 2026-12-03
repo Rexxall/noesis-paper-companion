@@ -103,6 +103,12 @@ Noesis keeps everything on the paper. It walks you through three passes: get the
 
 On a phone: iPhone → Safari → Share → *Add to Home Screen*; Android → Chrome → menu → *Install app*.
 
+## Use it from your AI agent
+
+[`skills/noesis-pack/`](skills/noesis-pack/) shows your agent how to turn reading notes into a knowledge pack.
+Copy the folder into `~/.claude/skills/` for Claude Code or `~/.codex/skills/` for Codex.
+Drop the resulting JSON file into Noesis in your browser.
+
 ## AI setup
 
 The AI is optional. Without a key, every AI button copies a ready-made prompt you can paste into any chat tool.
@@ -217,6 +223,12 @@ Then open http://localhost:8000.
 **3.2.0 新增：** 再打开论文会回到上次读到的位置；按 `?` 看快捷键（`1` `2` `3` 切换三遍、`J` `K` 翻页、`]` `[` 跳节，选中文字后 `T` 翻译、`N` 批注、`A` 问 AI）；记录每一遍实际读了多少分钟（页面在前台、90 秒内有操作才计时），显示在论文列表和读完卡上，并写进导出笔记的 `reading_minutes`。
 
 **怎么开始：** 打开 https://rexxall.github.io/noesis-paper-companion/ ，点“论文 ▾”，输入 arXiv 编号或 PDF 链接，也可以上传 PDF。
+
+### 让你的 AI agent 调用
+
+[`skills/noesis-pack/`](skills/noesis-pack/) 说明了怎样把读书笔记整理成 Noesis 知识包。
+把这个文件夹复制到 Claude Code 的 `~/.claude/skills/` 或 Codex 的 `~/.codex/skills/`。
+把生成的 JSON 文件拖入浏览器里的 Noesis 即可导入。
 
 **AI：** 可以不填 key，这时会复制现成的提示词，贴到任意 AI 聊天工具。要直接回答，在 ⚙︎ 里选 DeepSeek、OpenAI 或其他兼容接口，填上 key 即可。key 只存在你的浏览器里。
 
