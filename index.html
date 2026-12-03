@@ -1450,7 +1450,7 @@
   </div>
   <section class="xp" id="xp" hidden aria-label="跨篇阅读">
     <header class="xp-top">
-      <button class="btn icon" id="xpBack" title="回到单篇阅读（Esc）" aria-label="回到单篇阅读"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4.5-5.5 5.5 5.5 5.5"/></svg></button>
+      <button class="btn icon" id="xpBack" title="回到单篇阅读" aria-label="回到单篇阅读"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4.5-5.5 5.5 5.5 5.5"/></svg></button>
       <span class="xp-qlabel">问题</span>
       <input class="xp-q" id="xpQ" placeholder="这次想跨篇弄明白什么？" aria-label="问题" autocomplete="off">
       <div class="xp-seg" role="group" aria-label="看法"><button id="xpViewStream" aria-pressed="true">段落流</button><button id="xpViewTable" aria-pressed="false">表格</button></div>
@@ -7603,8 +7603,8 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           if (typingNow && e.target.id === "xpCedit") { e.target.blur(); return; }
           if (!$("xpGate").classList.contains("hidden")) { $("xpGate").classList.add("hidden"); return; }
           if (!cmpBox.classList.contains("hidden")) { closeCompare(); return; }
-          if (typingNow) { e.target.blur(); return; }
-          closeXp(); return;
+          if (typingNow) e.target.blur();
+          return;   // leaving the view takes the back button: a second Esc used to throw the reader out
         }
         e.stopImmediatePropagation();
         if (typingNow || e.metaKey || e.ctrlKey || e.altKey || S.view === "table") return;
