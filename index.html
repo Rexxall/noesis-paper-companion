@@ -996,7 +996,7 @@
     .xp-cmp-scroll { position:relative; flex:1; overflow:auto; padding:0 10px 10px; overscroll-behavior:contain; }
     .xp-cmp-page { position:relative; background:#fff; box-shadow:var(--xp-sh); filter:var(--xp-page-filter); }
     .xp-cmp-page canvas { display:block; width:100%; height:auto; }
-    .xp-band { position:absolute; left:0; right:0; background:color-mix(in srgb, var(--xp-hl) 55%, transparent); border-top:1.5px solid var(--xp-ink); border-bottom:1.5px solid var(--xp-ink); mix-blend-mode:multiply; pointer-events:none; }
+    .xp-band { position:absolute; background:color-mix(in srgb, var(--xp-hl) 55%, transparent); box-shadow:0 0 0 1.5px color-mix(in srgb, var(--xp-cov-y) 70%, transparent); border-radius:3px; mix-blend-mode:multiply; pointer-events:none; }
     .xp-cmp-text p { margin:0 0 10px; font:var(--xp-quote); color:var(--xp-ink2); }
     .xp-cmp-text p.here { color:var(--xp-ink); background:color-mix(in srgb, var(--xp-hl) 60%, transparent); border-radius:4px; padding:6px 8px; }
     .xp-cmp-text h5 { margin:12px 0 6px; font:var(--xp-label); letter-spacing:var(--xp-track); color:var(--xp-mute); text-transform:uppercase; }
@@ -7359,10 +7359,11 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
             const bmp = await pageBitmap(p.doc, p.page, scale);
             const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; c.getContext("2d").drawImage(bmp, 0, 0);
             wrap.append(c);
-            const v = frameRectToView(p.rot, p.box, p.VW, p.VH);
+            // Only the passage's own column, with a little room around it, so the next column stays readable.
+            const v = frameRectToView(p.rot, { u0: p.box.u0 - 4, v0: p.box.v0 - 3, u1: p.box.u1 + 4, v1: p.box.v1 + 3 }, p.VW, p.VH);
             const band = el("div", "xp-band");
-            band.style.top = `${(v.y0 / p.VH) * 100}%`; band.style.height = `${((v.y1 - v.y0) / p.VH) * 100}%`;
-            if (p.rot) { band.style.left = `${(v.x0 / p.VW) * 100}%`; band.style.right = "auto"; band.style.width = `${((v.x1 - v.x0) / p.VW) * 100}%`; }
+            band.style.top = `${(Math.max(0, v.y0) / p.VH) * 100}%`; band.style.height = `${((Math.min(p.VH, v.y1) - Math.max(0, v.y0)) / p.VH) * 100}%`;
+            band.style.left = `${(Math.max(0, v.x0) / p.VW) * 100}%`; band.style.right = "auto"; band.style.width = `${((Math.min(p.VW, v.x1) - Math.max(0, v.x0)) / p.VW) * 100}%`;
             wrap.append(band);
             requestAnimationFrame(() => { sc.scrollTop = Math.max(0, wrap.offsetTop + band.offsetTop - 40); cmpAnchors[k] = sc.scrollTop; });
           } else {
