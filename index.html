@@ -7594,9 +7594,9 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       }
       // numbers the claim states next to [cite], so the crop can frame the rows that hold them (36 and 35, not every row mentioning TIB)
       function claimRows(p) {
-        const nums = p.kind === "table" && p.rows ? claimNumbers(p.cite) : [];
+        const nums = p.kind === "table" && p.rows && p.lineTexts ? claimNumbers(p.cite) : [];   // passages saved before 12-07 have no per-row text; guessing rows would frame the wrong ones
         if (!nums.length) return [];
-        const texts = p.lineTexts || (p.text || "").split("\n");
+        const texts = p.lineTexts;
         return p.rows.map((_, k) => (nums.some((n) => new RegExp(`(^|[^\\d.–-])${n.replace(".", "\\.")}(?![\\d.]|\\s*%)`).test(texts[k] || "")) ? k : -1)).filter((k) => k >= 0);
       }
       function claimNumbers(cite) {
