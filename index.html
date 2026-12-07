@@ -941,6 +941,7 @@
     .xp-act[aria-pressed="true"][data-v="x"] { background:var(--xp-con-bg); color:var(--xp-con-ink); }
     .xp-act[aria-pressed="true"] kbd { color:inherit; opacity:.75; }
     .xp-crop { margin-top:10px; position:relative; border-radius:6px; overflow:hidden; background:#fff; border:1px solid var(--xp-line); filter:var(--xp-page-filter); cursor:zoom-in; }
+    .xp-crop-in { position:relative; }
     .xp-crop canvas { display:block; width:100%; height:auto; }
     .xp-crop.clip { max-height:440px; }
     .xp-crop.clip::after { content:""; position:absolute; left:0; right:0; bottom:0; height:72px; background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 85%); pointer-events:none; }
@@ -948,6 +949,7 @@
     .xp-crop.wait { min-height:60px; background:var(--xp-field); cursor:default; }
     .xp-box { position:absolute; border-radius:3px; background:var(--xp-hl); mix-blend-mode:multiply; pointer-events:none; }
     .xp-box.rowbox { box-shadow:0 0 0 1.25px color-mix(in srgb, var(--xp-cov-y) 70%, transparent); }
+    .xp-box.claimrow { background:none; mix-blend-mode:normal; box-shadow:0 0 0 2px var(--xp-link); border-radius:4px; }
     .xp-sig .xp-box.rowbox { box-shadow:0 0 0 1.25px rgba(200,41,28,.75); }
     .xp-quote { margin-top:10px; font:var(--xp-quote); color:var(--xp-ink); padding:10px 12px; border-radius:6px; background:var(--xp-quote-bg); overflow-wrap:anywhere; }
     .xp-quote mark { background:var(--xp-hl); color:inherit; border-radius:2px; padding:0 1px; }
@@ -6989,6 +6991,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           if (para.kind === "table") {
             const rows = hitRows(para, res);
             p.rows = para.lines.map((l) => ({ v0: l.top, v1: l.bottom }));
+            p.lineTexts = para.lines.map((l) => l.text);
             p.hitRows = rows;
           }
         } else {
@@ -7221,8 +7224,9 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const pad = 6, vpad = 2.5;
         let R = { u0: p.box.u0 - pad, v0: p.box.v0 - vpad, u1: p.box.u1 + pad, v1: p.box.v1 + vpad };
         // A tall table is cut to the matching rows and a little around them; the caption stays.
-        if (p.kind === "table" && p.rows?.length > 16 && p.hitRows?.length) {
-          const a = Math.max(0, Math.min(...p.hitRows) - 3), b = Math.min(p.rows.length - 1, Math.max(...p.hitRows) + 3);
+        const keepRows = [...(p.hitRows || []), ...claimRows(p)];
+        if (p.kind === "table" && p.rows?.length > 16 && keepRows.length) {
+          const a = Math.max(0, Math.min(...keepRows) - 3), b = Math.min(p.rows.length - 1, Math.max(...keepRows) + 3);
           R = { ...R, v0: Math.max(R.v0, p.rows[a].v0 - pad), v1: Math.min(R.v1, p.rows[b].v1 + pad) };
           p.cut = a > 1 || b < p.rows.length - 1;
         }
@@ -7244,7 +7248,9 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         ctx.drawImage(bmp, 0, 0);
         c.setAttribute("role", "img");
         c.setAttribute("aria-label", `${docOf(p.doc)?.label} p.${p.page} 原文截图`);
-        box.replaceChildren(c);
+        const inner = el("div", "xp-crop-in");   // marks are placed in % of the image, so they live with it, not with the (possibly folded) frame
+        inner.append(c);
+        box.replaceChildren(inner);
         box.classList.remove("wait");
         const Rw = R.u1 - R.u0, Rh = R.v1 - R.v0;
         box.style.maxWidth = `${Math.round(Rw * 1.75)}px`;   // about 15px body text, however narrow the column
@@ -7256,11 +7262,21 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           more.dataset.t = "full";
           box.append(more);
         }
+        const cr = new Set(claimRows(p));
+        if (cr.size) {
+          p.rows.forEach((r, k) => {
+            if (!cr.has(k) || r.v1 < R.v0 || r.v0 > R.v1) return;
+            const b = el("span", "xp-box claimrow");
+            b.title = "结论里写的数字在这一行";
+            b.style.cssText = `left:0.5%;width:99%;top:${((r.v0 - 1.5 - R.v0) / Rh) * 100}%;height:${((r.v1 - r.v0 + 3) / Rh) * 100}%`;
+            inner.append(b);
+          });
+        }
         for (const h of p.hits || []) {
           if (h.v1 < R.v0 || h.v0 > R.v1) continue;
           const b = el("span", `xp-box${h.row ? " rowbox" : ""}`);
           b.style.cssText = `left:${((h.u0 - R.u0) / Rw) * 100}%;width:${((h.u1 - h.u0) / Rw) * 100}%;top:${((h.v0 - R.v0) / Rh) * 100}%;height:${((h.v1 - h.v0) / Rh) * 100}%`;
-          box.append(b);
+          inner.append(b);
         }
       }
       const cropObserver = new IntersectionObserver((entries) => {
@@ -7574,6 +7590,23 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         t.classList.add("hidden"); $("xpCtext").classList.remove("hidden");
         if (S.checks && S.checks.claim !== S.claim) { S.checks = { ...localCheckResult() }; $("xpGate").classList.add("hidden"); }
         renderClaim();
+        if (S.view !== "table") renderStream();   // table crops frame the rows holding the claim's numbers
+      }
+      // numbers the claim states next to [cite], so the crop can frame the rows that hold them (36 and 35, not every row mentioning TIB)
+      function claimRows(p) {
+        const nums = p.kind === "table" && p.rows ? claimNumbers(p.cite) : [];
+        if (!nums.length) return [];
+        const texts = p.lineTexts || (p.text || "").split("\n");
+        return p.rows.map((_, k) => (nums.some((n) => new RegExp(`(^|[^\\d.–-])${n.replace(".", "\\.")}(?![\\d.]|\\s*%)`).test(texts[k] || "")) ? k : -1)).filter((k) => k >= 0);
+      }
+      function claimNumbers(cite) {
+        if (!cite || !S.claim) return [];
+        const out = new Set();
+        for (const sn of sentences(S.claim)) {
+          if (!sn.t.includes(`[${cite}]`)) continue;
+          for (const m of sn.t.replace(CITE_RE, " ").matchAll(/\d+(?:\.\d+)?/g)) out.add(m[0]);
+        }
+        return [...out];
       }
       const localCheckResult = () => ({ at: Date.now(), items: localCheck(), aiDone: false, aiErr: "", claim: S.claim });
       function insertCite(c) {
@@ -7711,7 +7744,11 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       // the shortest piece of the judged passage that still carries the hit: matched table rows, or the first sentence with a keyword
       function evidenceText(p) {
         if (p.kind === "table") {
-          const rows = (p.rowsText || []).filter((_, k) => (p.hitRows || []).includes(k)).slice(0, 2).map((r) => r.replace(/\s*\|\s*/g, " · ").trim());
+          const all = p.rowsText || p.lineTexts || [];
+          const cands = [...new Set([...claimRows(p), ...(p.hitRows || [])])];
+          const body = cands.filter((k) => !/\(\s*\/?\s*\d+\s*\)/.test(all[k] || ""));   // skip the header that carries the denominator, "(/85)"
+          const pick = (body.length ? body : cands).slice(0, 2);
+          const rows = pick.map((k) => all[k]).filter(Boolean).map((r) => r.replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").trim());
           return `${p.cap || "表"}：${rows.join("；") || (p.capText || "").slice(0, 80)}`;
         }
         const res = kwRegexes(keywords());
