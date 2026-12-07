@@ -7523,7 +7523,13 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const where = (p) => { const d = docOf(p.doc); return `${d.label}${p.page ? `, p.${p.page}` : "（无页码，网页全文）"}${p.kind === "table" ? ` · ${p.cap || "表"}` : p.sec ? ` · ${p.sec}${p.n && !p.page ? ` 第 ${p.n} 段` : ""}` : ""}`; };
         const cut = (t, n) => { t = t.replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const s = t.slice(0, n); const at = Math.max(s.lastIndexOf(". "), s.lastIndexOf("。")); return (at > n * 0.6 ? s.slice(0, at + 1) : s.replace(/\s+\S*$/, "")) + " …"; };
         // A table is quoted by its caption; the rows behind the claim are on the cropped page.
-        const quote = (p, n = 400) => cut(p.kind === "table" ? (p.capText || p.text.split("\n").slice(0, 2).join(" ")) : p.text, n);
+        // a table is quoted by its title plus the rows the claim's numbers sit in, so the footnote alone shows "36" and "35"
+        const tableQuote = (p) => {
+          const head = p.capText || p.text.split("\n").slice(0, 2).join(" ");
+          const rows = claimRows(p).map((k) => (p.lineTexts || [])[k]).filter((t) => t && !/\(\s*\/?\s*\d+\s*\)/.test(t)).map(cleanRow);
+          return rows.length ? `${head} … ${rows.join("；")}` : head;
+        };
+        const quote = (p, n = 400) => cut(p.kind === "table" ? tableQuote(p) : p.text, n);
         const states = S.docs.map((d) => [d, covState(d)]);
         const list = (st) => states.filter(([, s]) => s === st).map(([d]) => d.label).join("、") || "无";
         const judged = shown().filter((p) => p.v);
@@ -7597,8 +7603,10 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const nums = p.kind === "table" && p.rows && p.lineTexts ? claimNumbers(p.cite) : [];   // passages saved before 12-07 have no per-row text; guessing rows would frame the wrong ones
         if (!nums.length) return [];
         const texts = p.lineTexts;
-        return p.rows.map((_, k) => (nums.some((n) => new RegExp(`(^|[^\\d.–-])${n.replace(".", "\\.")}(?![\\d.]|\\s*%)`).test(texts[k] || "")) ? k : -1)).filter((k) => k >= 0);
+        return p.rows.map((_, k) => (nums.some((n) => new RegExp(`(^|[^\\d.–\\-A-Za-z])${n.replace(".", "\\.")}(?![\\d.]|\\s*%)`).test(texts[k] || "")) ? k : -1)).filter((k) => k >= 0);
       }
+      // PDF table lines carry bullet glyphs (often control characters) and the "|" we put between cells
+      const cleanRow = (t) => t.replace(/[\u0000-\u001f\u2022\u25cf\u25aa]/g, " ").replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").replace(/^[\s·]+|[\s·]+$/g, "").trim();
       function claimNumbers(cite) {
         if (!cite || !S.claim) return [];
         const out = new Set();
@@ -7748,7 +7756,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           const cands = [...new Set([...claimRows(p), ...(p.hitRows || [])])];
           const body = cands.filter((k) => !/\(\s*\/?\s*\d+\s*\)/.test(all[k] || ""));   // skip the header that carries the denominator, "(/85)"
           const pick = (body.length ? body : cands).slice(0, 2);
-          const rows = pick.map((k) => all[k]).filter(Boolean).map((r) => r.replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").trim());
+          const rows = pick.map((k) => all[k]).filter(Boolean).map(cleanRow);
           return `${p.cap || "表"}：${rows.join("；") || (p.capText || "").slice(0, 80)}`;
         }
         const res = kwRegexes(keywords());
