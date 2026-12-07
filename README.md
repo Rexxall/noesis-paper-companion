@@ -77,6 +77,16 @@ Noesis keeps everything on the paper. It walks you through three passes: get the
 - **One-page brief.** Everything above on one printable page for the interview.
 - **Follow the citations.** Click a reference in the text to see the paper; build a pack from the most-cited ones in one click.
 
+### Compare several papers on one question
+
+Click **跨篇读几篇** on the start page (or the stack icon in the top bar). Ask one question, drop in a few PDFs or web full texts, and Noesis lays out the two or three passages from each paper most likely to answer it, tables cropped from the page.
+
+- **You judge each passage:** supports `S`, against `X`, or not relevant (space). Tick two or three and open them side by side on the original pages.
+- **You write the claim**, hanging each sentence on a passage like `[K3]`. When a sentence states numbers, the matching table rows are framed on the crop.
+- **Table view:** one row per paper, columns you name; bring a judged passage into a cell with one click, then shorten it in your own words.
+- **Checks before export:** numbers and sources are checked locally; with an AI key, every sentence is also checked against the quoted text and disagreements between papers are flagged. The AI never writes the claim.
+- Export the claim card as Markdown or straight into Obsidian. **先试一组** loads three open arXiv papers so you can try the whole loop first.
+
 ### Also
 
 - Add papers by arXiv ID, PDF link, upload, or a Zotero `.bib` / `.ris` export. Each paper keeps its own notes, terms and recap.
@@ -222,7 +232,9 @@ Then open http://localhost:8000.
 
 **3.2.0 新增：** 再打开论文会回到上次读到的位置；按 `?` 看快捷键（`1` `2` `3` 切换三遍、`J` `K` 翻页、`]` `[` 跳节，选中文字后 `T` 翻译、`N` 批注、`A` 问 AI）；记录每一遍实际读了多少分钟（页面在前台、90 秒内有操作才计时），显示在论文列表和读完卡上，并写进导出笔记的 `reading_minutes`。
 
-**怎么开始：** 打开 https://rexxall.github.io/noesis-paper-companion/ ，点“论文 ▾”，输入 arXiv 编号或 PDF 链接，也可以上传 PDF。
+**跨篇阅读：** 起始页点“跨篇读几篇”。写一个问题，放进几篇 PDF 或网页全文，Noesis 每篇挑出两三段最可能回答它的原文，表格直接截原页。每段由你判断支持、相反还是无关；结论也由你写，每句用 `[K3]` 这样的记号挂到原文，句子里的数字会在表格截图上框出对应的行。表格视图里一键把判过的原文带进格子，再改成自己的话。导出前先核对数字和出处，填了 AI key 还会逐句对照原文、指出两篇说法不一致的地方；AI 只核对，不代写。第一次用可以点“先试一组”，载入 3 篇公开的 arXiv 论文走一遍。
+
+**怎么开始：** 打开 https://rexxall.github.io/noesis-paper-companion/ ，在中间的输入框贴 arXiv 编号或 PDF 链接，或者把 PDF 拖进来；也可以点“先试一篇”。
 
 ### 让你的 AI agent 调用
 
@@ -230,6 +242,6 @@ Then open http://localhost:8000.
 把这个文件夹复制到 Claude Code 的 `~/.claude/skills/` 或 Codex 的 `~/.codex/skills/`。
 把生成的 JSON 文件拖入浏览器里的 Noesis 即可导入。
 
-**AI：** 可以不填 key，这时会复制现成的提示词，贴到任意 AI 聊天工具。要直接回答，在 ⚙︎ 里选 DeepSeek、OpenAI 或其他兼容接口，填上 key 即可。key 只存在你的浏览器里。
+**AI：** 可以不填 key，这时会复制现成的提示词，贴到任意 AI 聊天工具。要直接回答，在 ⚙︎ 里填 Claude、DeepSeek、OpenAI 或其他兼容接口的 key 即可。key 只存在你的浏览器里。
 
 **隐私：** 论文列表、批注、术语、复述都只存在这台设备的浏览器里，没有账号，也没有服务器。没填 key 时，划词翻译的文字会发给 Google 翻译。
