@@ -296,6 +296,8 @@
     #notePop .note { position:static; box-shadow:none; width:300px; box-sizing:border-box; }
     .settings { position:fixed; z-index:31; right:12px; top:54px; width:330px; background:var(--card); border-radius:12px; box-shadow:var(--shadow-pop); padding:14px 16px 16px; display:none; animation:pop-in .12s ease-out; }
     .settings.is-on { display:block; }
+    .settings { max-height:calc(100vh - 66px); max-height:calc(100dvh - 66px); overflow-y:auto; overscroll-behavior:contain; }
+    .settings > .row:has(#saveSettings) { position:sticky; bottom:-16px; margin:12px -16px -16px; padding:10px 16px 14px; background:var(--card); border-top:1px solid var(--hair); }
     .settings label { display:block; font-size:12px; color:var(--mute); margin:10px 0 4px; }
     .settings label:first-child { margin-top:0; }
 
@@ -437,6 +439,11 @@
     .seg button.is-on { background:var(--card); color:var(--ink); box-shadow:var(--shadow-sm); }
 
 
+    .load-note { display:flex; flex-direction:column; align-items:center; gap:12px; padding:22vh 0 0; color:var(--ink2); font-size:13px; }
+    .load-bar { width:180px; height:3px; border-radius:2px; background:rgba(127,127,127,.18); overflow:hidden; }
+    .load-bar i { display:block; height:100%; width:12%; background:var(--accent, #007aff); border-radius:2px; transition:width .2s ease-out; }
+    @media (prefers-reduced-motion: no-preference) { .load-note:not(:has(i[style])) .load-bar i { animation:load-breathe 1.6s ease-in-out infinite alternate; } }
+    @keyframes load-breathe { from { opacity:.35; } to { opacity:1; } }
     /* ---------- Visual pass for the newer pieces ---------- */
     /* Search */
     .search-bar { padding:6px; }
@@ -831,6 +838,269 @@
       body.sig .echo-pill { transform:translateY(34px); }
       .echo-pill { background:var(--glass-solid); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 0 0 .5px var(--glass-hair), var(--shadow-sm); }
     }
+
+    /* ---------- 跨篇阅读（2026-12-03）：问题 → 原文段落 → 你的判断 → 你自己写的结论 ---------- */
+    /* Style 1 (default): the reader's own variables, with small grey text and the blue button raised to AA. */
+    .xp { position:fixed; inset:0; z-index:35; display:grid; grid-template-rows:52px 1fr; background:var(--xp-bg); color:var(--xp-ink); font-family:var(--sans);
+      --xp-bg:var(--bg); --xp-bar:var(--glass); --xp-panel:#fbfbfd; --xp-card:var(--card); --xp-field:var(--field); --xp-ink:var(--ink); --xp-ink2:var(--ink2);
+      --xp-mute:#6e6e73; --xp-line:rgba(0,0,0,.09); --xp-line2:rgba(0,0,0,.22);
+      --xp-r:12px; --xp-sh:0 1px 2px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.06); --xp-sh-focus:0 0 0 2px #0a6cdb,0 8px 24px -8px rgba(0,122,255,.35); --xp-card-border:0;
+      --xp-label:600 11px/1.2 var(--sans); --xp-track:.06em; --xp-q:600 15px/1.3 var(--sans); --xp-src:600 13px/1.3 var(--sans); --xp-quote:400 14px/1.6 var(--sans); --xp-quote-bg:rgba(0,0,0,.03);
+      --xp-hl:rgba(255,214,10,.42); --xp-sup-bg:rgba(0,122,255,.12); --xp-sup-ink:#0058b8; --xp-con-bg:rgba(201,52,0,.1); --xp-con-ink:#a72b00; --xp-warn:#b02e00; --xp-bad-bg:rgba(201,52,0,.08);
+      --xp-slip-bg:#fff; --xp-slip-ink:var(--ink); --xp-slip-pad:16px 18px; --xp-slip-r:12px; --xp-slip-sh:var(--xp-sh); --xp-slip-rot:none;
+      --xp-claim:600 18px/1.7 var(--sans); --xp-fn-bg:rgba(0,122,255,.12); --xp-fn-ink:#0058b8; --xp-chk-bg:rgba(201,52,0,.07);
+      --xp-cov-y:#0a6cdb; --xp-cov-y-ink:#fff; --xp-link:#0058b8; --xp-btn:#0a6cdb; --xp-btn-ink:#fff; --xp-page-filter:none; --xp-mono:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .xp[hidden] { display:none; }
+    /* Style 2: the signature slip (Didot question, Futura labels, red pen, the claim on a yellow slip). */
+    .xp.xp-sig { --xp-bg:#f3f2ef; --xp-bar:#fbfaf7; --xp-panel:#ecebe6; --xp-card:#fff; --xp-field:rgba(43,38,32,.06); --xp-ink:#2b2620; --xp-ink2:#4d463d; --xp-mute:#665f55; --xp-line:rgba(43,38,32,.12); --xp-line2:rgba(43,38,32,.28);
+      --xp-r:4px; --xp-sh:0 1px 0 rgba(43,38,32,.08); --xp-sh-focus:0 0 0 1.5px #2b2620,4px 4px 0 rgba(200,41,28,.9); --xp-card-border:1px solid rgba(43,38,32,.1);
+      --xp-label:500 11px/1.2 var(--sig-label); --xp-track:.22em; --xp-q:400 21px/1.25 var(--sig-display),"Songti SC",serif; --xp-src:500 12.5px/1.3 var(--sig-label); --xp-quote:400 15px/1.6 Georgia,"Songti SC",serif; --xp-quote-bg:transparent;
+      --xp-hl:rgba(246,226,122,.75); --xp-sup-bg:#2b2620; --xp-sup-ink:#fff; --xp-con-bg:#c8291c; --xp-con-ink:#fff; --xp-warn:#b3241a; --xp-bad-bg:transparent;
+      --xp-slip-bg:var(--sig-slip); --xp-slip-ink:var(--sig-slip-ink); --xp-slip-pad:20px 22px 22px; --xp-slip-r:2px; --xp-slip-sh:0 10px 24px -12px rgba(43,38,32,.45),0 1px 0 rgba(0,0,0,.06); --xp-slip-rot:rotate(-.6deg);
+      --xp-claim:400 19px/1.7 var(--sig-hand); --xp-fn-bg:#c8291c; --xp-fn-ink:#fff; --xp-chk-bg:transparent;
+      --xp-cov-y:#2b2620; --xp-cov-y-ink:#f6e27a; --xp-link:#b3241a; --xp-btn:#b3241a; --xp-btn-ink:#fff; }
+    .xp-sig .xp-chk { border-left:3px solid #c8291c; border-radius:0; padding:4px 0 4px 12px; font-family:var(--sig-hand); font-size:14.5px; }
+    /* Dark: style 3, the quiet night (warm grey, serif source text, mono citations, amber highlighter, dimmed page crops). */
+    @media (prefers-color-scheme: dark) {
+      .xp, .xp.xp-sig { --xp-bg:#1c1b19; --xp-bar:#22211e; --xp-panel:#242320; --xp-card:#2b2a27; --xp-field:rgba(255,255,255,.06); --xp-ink:#ece8e1; --xp-ink2:#c5c0b6; --xp-mute:#9e988d; --xp-line:rgba(255,255,255,.08); --xp-line2:rgba(255,255,255,.24);
+        --xp-r:10px; --xp-sh:0 0 0 1px rgba(255,255,255,.05); --xp-sh-focus:0 0 0 1.5px #e0b45a; --xp-card-border:0;
+        --xp-label:600 11px/1.2 var(--xp-mono); --xp-track:.08em; --xp-q:500 15px/1.3 var(--sans); --xp-src:500 12.5px/1.3 var(--xp-mono); --xp-quote:400 14.5px/1.65 "New York","Songti SC",Georgia,serif; --xp-quote-bg:rgba(255,255,255,.03);
+        --xp-hl:rgba(224,180,90,.55); --xp-sup-bg:rgba(224,180,90,.16); --xp-sup-ink:#e9c47a; --xp-con-bg:rgba(240,163,94,.16); --xp-con-ink:#f4b37a; --xp-warn:#f0a35e; --xp-bad-bg:rgba(240,163,94,.1);
+        --xp-slip-bg:transparent; --xp-slip-ink:#ece8e1; --xp-slip-pad:0; --xp-slip-r:0; --xp-slip-sh:none; --xp-slip-rot:none;
+        --xp-claim:500 19px/1.75 "New York","Songti SC",Georgia,serif; --xp-fn-bg:rgba(224,180,90,.18); --xp-fn-ink:#e9c47a; --xp-chk-bg:rgba(240,163,94,.08);
+        --xp-cov-y:#e0b45a; --xp-cov-y-ink:#1c1b19; --xp-link:#e9c47a; --xp-btn:#ece8e1; --xp-btn-ink:#1c1b19; --xp-page-filter:brightness(.86) sepia(.14); }
+      .xp.xp-sig { --xp-slip-bg:var(--sig-slip); --xp-slip-ink:var(--sig-slip-ink); --xp-slip-pad:18px 20px 20px; --xp-slip-r:2px; --xp-slip-rot:rotate(-.6deg); --xp-claim:400 19px/1.7 var(--sig-hand); --xp-fn-bg:#c8291c; --xp-fn-ink:#fff; }
+      .xp-crop .xp-box { mix-blend-mode:multiply; }
+      .xp .xp-quote mark, .xp .xp-cmp-text p.here, .xp .xp-tq tr.hit td { background:rgba(224,180,90,.3); color:#fff4dc; }
+    }
+    :where(.xp) button { color:inherit; }
+    .xp :focus-visible { outline:2px solid var(--xp-cov-y); outline-offset:2px; }
+    .xp-top { display:flex; align-items:center; gap:12px; padding:0 14px 0 10px; background:var(--xp-bar); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-bottom:1px solid var(--xp-line); min-width:0; }
+    .xp-top .btn.icon { display:inline-grid; place-items:center; width:30px; height:30px; padding:0; background:none; color:var(--xp-ink2); }
+    .xp-top .btn.icon:hover { background:var(--xp-field); }
+    .xp-qlabel, .xp-h { font:var(--xp-label); letter-spacing:var(--xp-track); text-transform:uppercase; color:var(--xp-mute); white-space:nowrap; }
+    .xp-q { flex:1; min-width:80px; border:0; background:none; padding:6px 4px; font:var(--xp-q); color:var(--xp-ink); text-overflow:ellipsis; }
+    .xp-q:focus { background:var(--xp-field); border:0; }
+    .xp-seg { display:flex; flex:none; background:var(--xp-field); border-radius:8px; padding:2px; }
+    .xp-seg button { padding:4px 12px; border-radius:6px; font-size:12.5px; color:var(--xp-ink2); }
+    .xp-seg button[aria-pressed="true"] { background:var(--xp-card); color:var(--xp-ink); box-shadow:var(--xp-sh); }
+    .xp-tbtn { flex:none; font-size:12.5px; padding:5px 11px; border-radius:8px; color:var(--xp-ink2); border:1px solid var(--xp-line2); }
+    .xp-tbtn:disabled { color:var(--xp-mute); border-color:var(--xp-line); cursor:default; }
+    .xp-tbtn.is-on { background:var(--xp-btn); color:var(--xp-btn-ink); border-color:transparent; }
+    .xp-prog { flex:none; font-size:12.5px; color:var(--xp-mute); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .xp-main { display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,33vw,470px); min-height:0; }
+    .xp-left { position:relative; display:flex; flex-direction:column; min-height:0; min-width:0; }
+    .xp-stream, .xp-table { flex:1; min-height:0; overflow:auto; padding:18px 22px 80px; display:flex; flex-direction:column; gap:12px; overscroll-behavior:contain; }
+    .xp-stream > *, .xp-table > * { flex:none; }
+
+    /* setup: question, sources, keywords */
+    .xp-setup { background:var(--xp-card); border:var(--xp-card-border); border-radius:var(--xp-r); box-shadow:var(--xp-sh); padding:16px 18px; }
+    .xp-setup h3 { margin:0 0 4px; font-size:15px; }
+    .xp-setup .xp-h { display:block; margin:14px 0 6px; }
+    .xp-docs { display:flex; flex-direction:column; }
+    .xp-doc { display:grid; grid-template-columns:34px minmax(0,1fr) auto auto; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--xp-line); font-size:13px; }
+    .xp-doc:last-child { border-bottom:0; }
+    .xp-doc .tag { font:600 11.5px/22px var(--xp-mono); text-align:center; border-radius:6px; background:var(--xp-field); color:var(--xp-ink2); }
+    .xp-doc .name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .xp-doc .name button { font-weight:600; color:var(--xp-ink); }
+    .xp-doc .name small { color:var(--xp-mute); margin-left:6px; font-size:12px; }
+    .xp-doc .kind { font-size:11px; padding:1px 7px; border-radius:9px; background:var(--xp-field); color:var(--xp-mute); white-space:nowrap; }
+    .xp-doc .kind.warn { color:var(--xp-warn); background:var(--xp-bad-bg); }
+    .xp-doc > button { width:26px; height:26px; border-radius:6px; color:var(--xp-mute); }
+    .xp-doc > button:hover { background:var(--xp-field); color:var(--xp-ink); }
+    .xp-add { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+    .xp-add label, .xp-add > button { font-size:12.5px; padding:6px 12px; border-radius:8px; background:var(--xp-field); color:var(--xp-ink); cursor:pointer; }
+    .xp-add label:hover, .xp-add > button:hover { background:var(--xp-line); }
+    .xp-hint { margin:6px 0 0; font-size:12.5px; line-height:1.55; color:var(--xp-mute); }
+    .xp-cov:has(.xp-cov-row:empty) { display:none; }
+    .xp-kw { display:flex; gap:8px; align-items:center; }
+    .xp-kw input { flex:1; font-size:13px; }
+    .xp-kw button { flex:none; font-size:12.5px; padding:6px 10px; border-radius:8px; color:var(--xp-link); background:var(--xp-field); }
+    .xp-go { display:flex; align-items:center; gap:12px; margin-top:14px; }
+    .xp-go .xp-exp { margin-left:0; }
+    .xp-go span { font-size:12.5px; color:var(--xp-mute); }
+    .xp-sum { display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--xp-mute); padding:0 2px; min-width:0; }
+    .xp-sum span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .xp-sum b { color:var(--xp-ink2); font-weight:500; }
+    .xp-sum button { flex:none; color:var(--xp-link); font-size:12.5px; padding:5px 6px; margin:-5px -6px; }
+
+    /* passage cards */
+    .xp-card { background:var(--xp-card); border-radius:var(--xp-r); box-shadow:var(--xp-sh); border:var(--xp-card-border); padding:14px 16px; position:relative; scroll-margin:18px; transition:box-shadow .15s; }
+    .xp-card.is-focus { box-shadow:var(--xp-sh-focus); }
+    .xp-meta { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--xp-mute); min-width:0; flex-wrap:wrap; }
+    .xp-meta .src { font:var(--xp-src); color:var(--xp-ink); }
+    .xp-meta .loc { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:46ch; }
+    .xp-pick { width:16px; height:16px; margin:0; padding:0; accent-color:var(--xp-cov-y); flex:none; }
+    .xp-nopage { font-size:11px; padding:1px 7px; border-radius:9px; background:var(--xp-field); color:var(--xp-ink2); white-space:nowrap; }
+    .xp-cite { font:700 10.5px/17px var(--xp-mono); padding:0 5px; border-radius:5px; background:var(--xp-fn-bg); color:var(--xp-fn-ink); }
+    .xp-acts { margin-left:auto; display:flex; gap:6px; flex:none; }
+    .xp-act { font-size:12px; padding:3px 10px; border-radius:7px; background:var(--xp-field); color:var(--xp-ink2); min-height:26px; }
+    .xp-act kbd { font:600 10.5px var(--xp-mono); color:var(--xp-ink2); margin-left:4px; background:none; border:0; box-shadow:none; padding:0; min-width:0; }
+    .xp-act:hover { background:var(--xp-line); color:var(--xp-ink); }
+    .xp-act[aria-pressed="true"][data-v="s"] { background:var(--xp-sup-bg); color:var(--xp-sup-ink); }
+    .xp-act[aria-pressed="true"][data-v="x"] { background:var(--xp-con-bg); color:var(--xp-con-ink); }
+    .xp-act[aria-pressed="true"] kbd { color:inherit; opacity:.75; }
+    .xp-crop { margin-top:10px; position:relative; border-radius:6px; overflow:hidden; background:#fff; border:1px solid var(--xp-line); filter:var(--xp-page-filter); cursor:zoom-in; }
+    .xp-crop-in { position:relative; }
+    .xp-crop canvas { display:block; width:100%; height:auto; }
+    .xp-crop.clip { max-height:440px; }
+    .xp-crop.clip::after { content:""; position:absolute; left:0; right:0; bottom:0; height:72px; background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 85%); pointer-events:none; }
+    .xp-crop-more { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:1; font-size:12.5px; padding:5px 12px; border-radius:999px; background:var(--xp-card, #fff); color:var(--xp-ink); box-shadow:0 0 0 1px var(--xp-line), 0 2px 8px rgba(0,0,0,.08); cursor:pointer; }
+    .xp-crop.wait { min-height:60px; background:var(--xp-field); cursor:default; }
+    .xp-box { position:absolute; border-radius:3px; background:var(--xp-hl); mix-blend-mode:multiply; pointer-events:none; }
+    .xp-box.rowbox { box-shadow:0 0 0 1.25px color-mix(in srgb, var(--xp-cov-y) 70%, transparent); }
+    .xp-box.claimrow { background:none; mix-blend-mode:normal; box-shadow:0 0 0 2px var(--xp-link); border-radius:4px; }
+    .xp-sig .xp-box.rowbox { box-shadow:0 0 0 1.25px rgba(200,41,28,.75); }
+    .xp-quote { margin-top:10px; font:var(--xp-quote); color:var(--xp-ink); padding:10px 12px; border-radius:6px; background:var(--xp-quote-bg); overflow-wrap:anywhere; }
+    .xp-quote mark { background:var(--xp-hl); color:inherit; border-radius:2px; padding:0 1px; }
+    .xp-quote .xp-gap { color:var(--xp-mute); }
+    .xp-tq { font-size:13px; line-height:1.5; }
+    .xp-tq .cap { font-weight:600; margin-bottom:6px; }
+    .xp-tq table { border-collapse:collapse; width:100%; }
+    .xp-tq td { vertical-align:top; padding:4px 10px 4px 0; border-top:1px solid var(--xp-line); }
+    .xp-tq td:first-child { white-space:nowrap; color:var(--xp-ink2); font-weight:500; width:1%; }
+    .xp-tq tr.hit td { background:var(--xp-hl); }
+    .xp-tq tr.hit td:first-child { box-shadow:inset 3px 0 0 color-mix(in srgb, var(--xp-cov-y) 80%, transparent); padding-left:8px; color:var(--xp-ink); }
+    .xp-quote.table { font:12.5px/1.6 var(--xp-mono); white-space:pre-wrap; }
+    .xp-tr { margin-top:8px; font-size:13.5px; color:var(--xp-ink2); line-height:1.6; }
+    .xp-tr.wait { color:var(--xp-mute); }
+    .xp-flag { margin-top:8px; font-size:12.5px; color:var(--xp-warn); line-height:1.5; }
+    .xp-flag + .xp-flag { margin-top:2px; }
+    .xp-tools { display:flex; gap:12px; margin-top:8px; font-size:12px; }
+    .xp-tools button { color:var(--xp-mute); padding:5px 6px; margin:-5px -6px; }
+    .xp-tools button:hover { color:var(--xp-ink); }
+    .xp-card.is-n { padding:9px 16px; background:var(--xp-field); box-shadow:none; border-color:transparent; }
+    .xp-card.is-n .xp-crop, .xp-card.is-n .xp-quote, .xp-card.is-n .xp-tr, .xp-card.is-n .xp-tools, .xp-card.is-n .xp-flag { display:none; }
+    .xp-card.is-n .xp-meta { color:var(--xp-ink2); }
+    .xp-card.is-n .xp-meta .src { color:var(--xp-ink2); }
+    .xp-card.is-n.is-focus { box-shadow:var(--xp-sh-focus); }
+    .xp-mini { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:9px 16px; border-radius:var(--xp-r); background:var(--xp-field); font-size:12.5px; color:var(--xp-ink2); }
+    .xp-mini .src { font:var(--xp-src); font-size:12.5px; color:var(--xp-ink2); }
+    .xp-mini button { color:var(--xp-link); font-size:12.5px; padding:4px 4px; margin:-4px 0; }
+    .xp-mini button + button { margin-left:2px; }
+    .xp-more { align-self:flex-start; font-size:12.5px; color:var(--xp-link); padding:5px 4px; margin:-5px -4px; }
+    .xp-empty { margin:auto; max-width:440px; text-align:center; color:var(--xp-mute); font-size:13.5px; line-height:1.7; padding:40px 0; }
+    .xp-empty b { display:block; color:var(--xp-ink); font-size:15px; margin-bottom:4px; }
+    .xp-busy { font-size:12.5px; color:var(--xp-mute); padding:2px 2px; }
+
+    /* table view */
+    .xp-grid { width:100%; border-collapse:collapse; background:var(--xp-card); border-radius:var(--xp-r); box-shadow:var(--xp-sh); overflow:hidden; font-size:13px; }
+    .xp-grid th, .xp-grid td { text-align:left; vertical-align:top; padding:9px 12px; border-bottom:1px solid var(--xp-line); border-right:1px solid var(--xp-line); }
+    .xp-grid th:last-child, .xp-grid td:last-child { border-right:0; }
+    .xp-grid th { font:var(--xp-label); letter-spacing:var(--xp-track); color:var(--xp-ink2); background:var(--xp-field); white-space:nowrap; }
+    .xp-grid th input { width:100%; min-width:80px; border:0; padding:2px 0; background:none; font:inherit; letter-spacing:inherit; color:var(--xp-ink2); text-transform:none; }
+    .xp-grid td.doc { white-space:nowrap; font:var(--xp-src); }
+    .xp-grid td.doc i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; vertical-align:0; border:1.5px dashed var(--xp-line2); }
+    .xp-grid td.doc i.y { background:var(--xp-cov-y); border:0; }
+    .xp-grid td.doc i.x { background:var(--xp-line2); border:0; }
+    .xp-grid td textarea { width:100%; min-width:120px; min-height:24px; border:0; padding:0; background:none; resize:none; font-size:13px; line-height:1.5; field-sizing:content; }
+    .xp-grid td textarea:placeholder-shown { background:none; }
+    .xp-grid td textarea::placeholder { color:var(--xp-mute); }
+    .xp-grid td .chips { display:flex; flex-wrap:wrap; gap:4px; }
+    .xp-grid td .chips button { font:700 10.5px/24px var(--xp-mono); min-width:24px; padding:0 6px; border-radius:5px; background:var(--xp-fn-bg); color:var(--xp-fn-ink); }
+    .xp-try { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; margin:4px 0 14px; padding:12px 14px; border-radius:10px; background:var(--xp-field); text-align:left; }
+    .xp-try b { font-size:14px; color:var(--xp-link); }
+    .xp-try span { font-size:12.5px; color:var(--xp-ink2); }
+    .xp-try:hover { background:var(--xp-line); }
+    .xp-bring { display:flex; flex-wrap:wrap; gap:4px; margin-top:-24px; }
+    .xp-bring button { font:600 11.5px/24px var(--xp-mono); padding:0 7px; border-radius:6px; color:var(--xp-link); background:var(--xp-field); }
+    .xp-bring button:hover { background:var(--xp-line); }
+    .xp-grid td .none { color:var(--xp-mute); font-size:12px; }
+    .xp-grid .addcol { width:40px; text-align:center; }
+    .xp-grid .addcol button { font-size:16px; color:var(--xp-link); min-width:24px; min-height:24px; }
+
+    /* side by side */
+    .xp-cmp { flex:none; height:58%; display:flex; flex-direction:column; border-top:1.5px solid var(--xp-ink); background:var(--xp-bg); min-height:0; }
+    .xp-cmp-h { display:flex; align-items:center; gap:12px; padding:8px 18px; font-size:12.5px; color:var(--xp-mute); border-bottom:1px solid var(--xp-line); }
+    .xp-cmp-h b { color:var(--xp-ink); font-weight:600; }
+    .xp-cmp-h label { margin-left:auto; display:flex; align-items:center; gap:6px; }
+    .xp-cmp-h label input { width:auto; accent-color:var(--xp-cov-y); }
+    .xp-cmp-cols { flex:1; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); min-height:0; }
+    .xp-cmp-col { display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--xp-line); }
+    .xp-cmp-col:last-child { border-right:0; }
+    .xp-cmp-col > header { padding:7px 12px; font-size:12.5px; color:var(--xp-mute); display:flex; gap:6px; align-items:center; }
+    .xp-cmp-col > header b { font:var(--xp-src); color:var(--xp-ink); }
+    .xp-cmp-scroll { position:relative; flex:1; overflow:auto; padding:0 10px 10px; overscroll-behavior:contain; }
+    .xp-cmp-page { position:relative; background:#fff; box-shadow:var(--xp-sh); filter:var(--xp-page-filter); }
+    .xp-cmp-page canvas { display:block; width:100%; height:auto; }
+    .xp-band { position:absolute; background:color-mix(in srgb, var(--xp-hl) 55%, transparent); box-shadow:0 0 0 1.5px color-mix(in srgb, var(--xp-cov-y) 70%, transparent); border-radius:3px; mix-blend-mode:multiply; pointer-events:none; }
+    .xp-cmp-text p { margin:0 0 10px; font:var(--xp-quote); color:var(--xp-ink2); }
+    .xp-cmp-text p.here { color:var(--xp-ink); background:color-mix(in srgb, var(--xp-hl) 60%, transparent); border-radius:4px; padding:6px 8px; }
+    .xp-cmp-text h5 { margin:12px 0 6px; font:var(--xp-label); letter-spacing:var(--xp-track); color:var(--xp-mute); text-transform:uppercase; }
+
+    /* claim panel */
+    .xp-claim { background:var(--xp-panel); border-left:1px solid var(--xp-line); padding:22px 24px 16px; display:flex; flex-direction:column; min-height:0; overflow:auto; position:relative; }
+    .xp-h { display:flex; justify-content:space-between; gap:8px; }
+    .xp-slip { margin-top:12px; padding:var(--xp-slip-pad); background:var(--xp-slip-bg); border-radius:var(--xp-slip-r); box-shadow:var(--xp-slip-sh); transform:var(--xp-slip-rot); }
+    .xp-ctext { font:var(--xp-claim); color:var(--xp-slip-ink); min-height:3.4em; cursor:text; overflow-wrap:anywhere; white-space:pre-wrap; outline:none; }
+    .xp-ctext.placeholder { color:var(--xp-mute); font-weight:400; font-size:15px; }
+    .xp-sig .xp-ctext.placeholder { color:rgba(43,38,32,.6); }
+    .xp-ctext s { text-decoration:underline wavy var(--xp-warn); text-decoration-thickness:1.5px; text-underline-offset:5px; background:var(--xp-bad-bg); }
+    .xp-fn { display:inline-block; font:700 10.5px/17px var(--xp-mono); padding:0 5px; border-radius:5px; background:var(--xp-fn-bg); color:var(--xp-fn-ink); vertical-align:3px; margin:0 2px; white-space:nowrap; }
+    .xp-fn.bad { background:var(--xp-bad-bg); color:var(--xp-warn); outline:1px dashed var(--xp-warn); }
+    .xp-cedit:focus-visible { outline:none; }
+    .xp-slip:focus-within { box-shadow:var(--xp-slip-sh), 0 0 0 2px color-mix(in srgb, var(--xp-cov-y) 35%, transparent); }
+    .xp-cedit { width:100%; min-height:7.5em; font:var(--xp-claim); font-size:16px; line-height:1.65; background:transparent !important; border:0 !important; padding:0; color:var(--xp-slip-ink); resize:none; field-sizing:content; }
+    .xp-chk { margin-top:14px; border-radius:10px; padding:11px 13px; background:var(--xp-chk-bg); font-size:13px; line-height:1.6; color:var(--xp-ink); }
+    .xp-chk .t { font-weight:600; color:var(--xp-warn); font-size:12px; margin-bottom:2px; }
+    .xp-chk.ok, .xp-chk.info { background:var(--xp-field); }
+    .xp-chk.ok .t { color:var(--xp-link); }
+    .xp-chk.info .t { color:var(--xp-ink2); }
+    .xp-sig .xp-chk.ok, .xp-sig .xp-chk.info { background:none; border-left-color:var(--xp-line2); }
+    .xp-chk + .xp-chk { margin-top:8px; }
+    .xp-chk q { quotes:"“" "”"; color:var(--xp-ink2); }
+    .xp-chk button { color:var(--xp-link); font-size:12.5px; margin-top:4px; }
+    .xp-draft { margin-top:14px; border:1px dashed var(--xp-line2); border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.6; color:var(--xp-ink2); }
+    .xp-draft .t { font:var(--xp-label); letter-spacing:var(--xp-track); color:var(--xp-mute); text-transform:uppercase; margin-bottom:4px; }
+    .xp-cov { margin-top:18px; }
+    .xp-cov-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:6px; margin-top:8px; }
+    .xp-cell { height:44px; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; line-height:1.25; min-width:0; }
+    .xp-cell b { font:600 11.5px var(--sans); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 3px; }
+    .xp-cell.y { background:var(--xp-cov-y); color:var(--xp-cov-y-ink); }
+    .xp-cell.x { background:var(--xp-field); color:var(--xp-ink2); }
+    .xp-cell.n { background:transparent; border:1.5px dashed var(--xp-line2); color:var(--xp-mute); }
+    .xp-srcs { margin-top:16px; display:flex; flex-wrap:wrap; gap:6px; }
+    .xp-srcs button { font-size:12px; padding:3px 9px; border-radius:7px; background:var(--xp-field); color:var(--xp-ink2); text-align:left; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .xp-srcs button:hover { background:var(--xp-line); color:var(--xp-ink); }
+    .xp-srcs button b { font:700 11px var(--xp-mono); margin-right:4px; }
+    .xp-srcs .hint { font-size:12px; color:var(--xp-mute); line-height:1.5; }
+    .xp-foot { margin-top:auto; padding:14px 0 2px; display:flex; align-items:center; gap:10px; position:sticky; bottom:-16px; background:var(--xp-panel); }
+    .xp-sw { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--xp-mute); cursor:pointer; user-select:none; }
+    .xp-sw input { position:absolute; opacity:0; width:1px; height:1px; }
+    .xp-sw .tog { width:30px; height:18px; border-radius:9px; background:var(--xp-line2); position:relative; transition:background .2s; flex:none; }
+    .xp-sw .tog::after { content:""; position:absolute; left:2px; top:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .2s var(--ease); }
+    .xp-sw input:checked + .tog { background:var(--xp-cov-y); }
+    .xp-sw input:checked + .tog::after { transform:translateX(12px); }
+    .xp-sw input:focus-visible + .tog { outline:2px solid var(--xp-cov-y); outline-offset:2px; }
+    .xp-exp { margin-left:auto; font-size:13px; font-weight:600; padding:8px 14px; border-radius:9px; background:var(--xp-btn); color:var(--xp-btn-ink) !important; white-space:nowrap; }
+    .xp-exp:hover { filter:brightness(1.08); }
+    .xp-exp:active { transform:scale(.97); }
+    .xp-exp:disabled { opacity:.45; cursor:default; transform:none; }
+    .xp-r { font:italic 600 18px/1 Georgia,serif; color:var(--xp-mute); }
+    .xp-sig .xp-r { font:italic 400 21px/1 var(--sig-sign); }
+    .xp-gate { margin-top:12px; border-radius:10px; padding:12px 14px; background:var(--xp-card); box-shadow:var(--xp-sh); border:var(--xp-card-border); font-size:13px; line-height:1.6; }
+    .xp-gate .t { font-weight:600; margin-bottom:4px; }
+    .xp-gate ul { margin:4px 0 8px; padding-left:18px; color:var(--xp-ink2); }
+    .xp-gate .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .xp-gate .row button { font-size:12.5px; padding:6px 11px; border-radius:8px; background:var(--xp-field); color:var(--xp-ink); }
+    .xp-gate .row button.primary { background:var(--xp-btn); color:var(--xp-btn-ink); font-weight:600; }
+    .xp-drop { position:absolute; inset:10px; border:2px dashed var(--xp-cov-y); border-radius:14px; background:color-mix(in srgb, var(--xp-bg) 80%, transparent); display:none; place-items:center; font-size:14px; color:var(--xp-ink); z-index:5; pointer-events:none; }
+    .xp.is-drag .xp-drop { display:grid; }
+    @media (prefers-reduced-motion: reduce) { .xp-sw .tog::after, .xp-card { transition:none; } .xp-exp:active { transform:none; } }
+    @media (max-width: 900px) {
+      .xp { grid-template-rows:auto 1fr; }
+      .xp-top { flex-wrap:wrap; padding:8px 10px; row-gap:6px; }
+      .xp-q { order:5; flex-basis:100%; }
+      .xp-prog, .xp-qlabel { display:none; }
+      .xp-seg { margin-left:auto; }
+      .xp-main { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; }
+      .xp-claim { border-left:0; border-top:1px solid var(--xp-line); max-height:46vh; padding:14px 16px; }
+      .xp-stream, .xp-table { padding:12px 12px 40px; }
+      .xp-act { min-height:34px; padding:3px 12px; }
+      .xp-act kbd { display:none; }
+      .xp-cmp-cols { grid-auto-flow:row; grid-auto-rows:minmax(240px,1fr); overflow:auto; }
+      .xp-q, .xp-kw input, .xp-cedit, .xp-grid td textarea { font-size:16px; }
+    }
   </style>
 </head>
 <body data-pass="read">
@@ -848,6 +1118,7 @@
       <div class="tools">
         <button class="btn icon" id="searchToggle" title="搜索（⌘F）" aria-label="搜索"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.4"/><path d="m12.6 12.6 4.2 4.2"/></svg></button>
         <a class="btn icon" id="openSource" target="_blank" rel="noreferrer" title="打开原文" aria-label="打开原文"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5h5.5V9"/><path d="m16.5 3.5-7 7"/><path d="M14.5 12v3.2a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3V6.8a1.3 1.3 0 0 1 1.3-1.3H8"/></svg></a>
+        <button class="btn icon" id="xpOpenBtn" title="跨篇读：一个问题，几篇论文" aria-label="跨篇读"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5.2" width="7.4" height="10.6" rx="1.4"/><rect x="9.8" y="4.2" width="7.4" height="10.6" rx="1.4"/><path d="M5 9h3M5 11.6h3M12 8h3M12 10.6h3"/></svg></button>
         <button class="btn icon" id="libToggle" title="论文" aria-label="论文" aria-expanded="false" aria-controls="libDrawer"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.5" width="4" height="13" rx="1"/><rect x="8.6" y="3.5" width="4" height="13" rx="1"/><path d="m14.2 4.4 2.9.8-2.6 11.2-2-.5"/></svg></button>
         <button class="btn icon" id="settingsToggle" title="设置" aria-label="设置"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.4"/><path d="M15.59 8.87 L17.24 9.05 L17.24 10.95 L15.59 11.13 L14.75 13.15 L15.79 14.45 L14.45 15.79 L13.15 14.75 L11.13 15.59 L10.95 17.24 L9.05 17.24 L8.87 15.59 L6.85 14.75 L5.55 15.79 L4.21 14.45 L5.25 13.15 L4.41 11.13 L2.76 10.95 L2.76 9.05 L4.41 8.87 L5.25 6.85 L4.21 5.55 L5.55 4.21 L6.85 5.25 L8.87 4.41 L9.05 2.76 L10.95 2.76 L11.13 4.41 L13.15 5.25 L14.45 4.21 L15.79 5.55 L14.75 6.85Z"/></svg></button>
         <button class="btn dark" id="cardBtn">能聊卡</button>
@@ -1163,7 +1434,7 @@
   <div class="start" id="start" hidden>
     <div class="start-box">
       <div class="start-field"><input id="startInput" aria-label="arXiv 编号或 PDF 链接" placeholder="贴 arXiv 编号或 PDF 链接，或把 PDF 拖进来" autocomplete="off" spellcheck="false"></div>
-      <div class="start-more"><label for="uploadPdf" id="startPick">选一个 PDF</label><button id="welcomeTry">先试一篇</button></div>
+      <div class="start-more"><label for="uploadPdf" id="startPick">选一个 PDF</label><button id="welcomeTry">先试一篇</button><button id="startCross">跨篇读几篇</button></div>
     </div>
   </div>
   <div class="keys" id="keys" role="dialog" aria-modal="true" aria-label="快捷键">
@@ -1204,6 +1475,44 @@
       <div class="row"><button class="btn dark" id="relayOk">用这个回复</button><button class="btn" id="relayCopy">复制 prompt</button></div>
     </div>
   </div>
+  <section class="xp" id="xp" hidden aria-label="跨篇阅读">
+    <header class="xp-top">
+      <button class="btn icon" id="xpBack" title="回到单篇阅读" aria-label="回到单篇阅读"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4.5-5.5 5.5 5.5 5.5"/></svg></button>
+      <span class="xp-qlabel">问题</span>
+      <input class="xp-q" id="xpQ" placeholder="这次想跨篇弄明白什么？" aria-label="问题" autocomplete="off">
+      <div class="xp-seg" role="group" aria-label="看法"><button id="xpViewStream" aria-pressed="true">段落流</button><button id="xpViewTable" aria-pressed="false">表格</button></div>
+      <button class="xp-tbtn" id="xpCompare" disabled title="勾选两三段后并排看原页（C 勾选）">并排看</button>
+      <span class="xp-prog" id="xpProg"></span>
+      <button class="btn icon" id="xpLook" aria-pressed="false" title="签名纸条外观" aria-label="签名纸条外观"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h12v8.2L12.7 16H4z"/><path d="M12.7 16v-3.3H16"/><path d="M7 8h6M7 10.6h3.5"/></svg></button>
+      <button class="btn icon" id="xpSources" title="资料和关键词" aria-label="资料和关键词"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.5" width="4" height="13" rx="1"/><rect x="8.6" y="3.5" width="4" height="13" rx="1"/><path d="m14.2 4.4 2.9.8-2.6 11.2-2-.5"/></svg></button>
+    </header>
+    <div class="xp-main">
+      <div class="xp-left" id="xpLeft">
+        <div class="xp-stream" id="xpStream"></div>
+        <div class="xp-table hidden" id="xpTable"></div>
+        <div class="xp-cmp hidden" id="xpCmp"></div>
+        <div class="xp-drop">把 PDF 或网页全文（.xml / .html / .txt）放到这里</div>
+      </div>
+      <aside class="xp-claim" id="xpClaim" aria-label="我的结论">
+        <div class="xp-h"><span>我的结论</span><span>只有你写</span></div>
+        <div class="xp-slip">
+          <div class="xp-ctext" id="xpCtext" tabindex="0" role="button" aria-label="编辑结论"></div>
+          <textarea class="xp-cedit hidden" id="xpCedit" aria-label="我的结论" placeholder="用自己的话写。点右下方的出处，或输入 [K3]，把这一句挂到原文。"></textarea>
+        </div>
+        <div id="xpChecks"></div>
+        <div class="xp-draft hidden" id="xpDraft"></div>
+        <div class="xp-cov"><div class="xp-h"><span id="xpCovH">覆盖</span><span id="xpCovN"></span></div><div class="xp-cov-row" id="xpCov"></div></div>
+        <div class="xp-srcs" id="xpSrcs"></div>
+        <div class="xp-gate hidden" id="xpGate" role="dialog" aria-label="导出前核对"></div>
+        <div class="xp-foot">
+          <label class="xp-sw" title="时间紧时打开：AI 先给一版草答，只供对照，不进你的结论"><input type="checkbox" id="xpDraftOn" role="switch"><span class="tog"></span>先看 AI 草答</label>
+          <button class="xp-exp" id="xpExport">导出结论卡</button>
+          <span class="xp-r" aria-hidden="true">R.</span>
+        </div>
+      </aside>
+    </div>
+    <input id="xpFiles" type="file" multiple accept="application/pdf,.pdf,.xml,.nxml,.html,.htm,.txt,.md" hidden>
+  </section>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1268,6 +1577,7 @@
     })();
     const UI_EN = {"目录": "Contents", "点一下可以改标题": "Click to edit the title", "阅读阶段": "Reading stage", "看骨架：摘要、图、结论": "Skim the skeleton: abstract, figures, conclusion", "骨架": "Skeleton", "读明白：批注、术语、翻译": "Understand it: notes, terms, translation", "精读": "Close read", "读完：三句话、存成笔记（R）": "Done: three sentences, save notes (R)", "读完": "Done", "搜索（⌘F）": "Search (⌘F)", "搜索": "Search", "打开原文": "Open the original", "论文": "Paper", "设置": "Settings", "能聊卡": "Talk card", "这次想弄明白什么": "What I want to figure out", "读这篇的目的": "Why I'm reading this", "见老师": "Meeting a professor", "写研究计划": "Writing a research plan", "临床能不能用": "Clinical use", "组会": "Lab meeting", "只要结论": "Just the findings", "这次想弄明白的问题": "The question for this read", "先猜一个答案": "Guess an answer first", "读前的猜测": "Guess before reading", "猜错也没关系，读完对照": "Wrong guesses are fine; compare when you finish", "这篇默认你懂的": "What this paper assumes you know", "列出这篇默认我懂的概念": "List concepts this paper assumes I know", "第一遍 · 看骨架（约 10 分钟）": "Pass 1 · Skeleton (about 10 min)", "先不逐句读。看完下面三样，能说出这篇在解决什么问题就够了。": "Don't read line by line yet. Go through these three, and stop once you can say what problem the paper solves.", "读标题和摘要": "Read the title and abstract", "看所有图和图注": "Look at every figure and caption", "读结论": "Read the conclusion", "只翻摘要和结论": "Show only abstract and conclusion", "AI 标重点": "AI highlights", "标出目标、方法、结果": "Mark goal, method, result", "目标": "Goal", "方法": "Method", "结果": "Result", "一句话：这篇在解决什么问题？": "One sentence: what problem does this paper solve?", "用自己的话写，中文就行": "In your own words, any language", "完成第一遍，开始精读": "Finish pass 1, start close reading", "正在读取目录…": "Reading contents…", "图表": "Figures", "把这篇引用最多的几篇建成一个阅读包": "Build a reading pack from the papers this one cites most", "顺着引用读": "Follow the citations", "我的术语": "My terms", "问整篇论文": "Ask about the whole paper", "比如：这篇的数据从哪来？": "e.g. Where does the data come from?", "问": "Ask", "回答会贴在当前页旁边": "The answer is pinned next to the current page", "这次想弄明白什么？可以不写": "What do you want to figure out this time? Optional", "翻页与缩放": "Pages and zoom", "上一页": "Previous page", "未加载": "Not loaded", "下一页": "Next page", "缩小": "Zoom out", "－": "−", "放大": "Zoom in", "＋": "+", "复制本页": "Copy this page", "段落对照翻译": "Side-by-side translation", "对照翻译": "Translate", "回到目的卡": "Back to the question card", "自己写": "In my words", "读之前没写问题。": "No question written before reading. ", "去写一个": "Write one", "用自己的话回答": "Answer in your own words", "不看批注，用自己的话回答": "Answer in your own words, without looking at notes", "证据页码": "Evidence pages", "证据在哪几页，如 p.6、p.9": "Which pages back it up, e.g. p.6, p.9", "对照原文": "Check against the paper", "三句话": "Three sentences", "问题": "Question", "局限，或我想问的": "Limits, or what I'd ask", "存成 Markdown，放进你选的文件夹（比如 Obsidian 库）。按住 ⌥ 点可以换文件夹": "Save as Markdown into a folder you choose (e.g. an Obsidian vault). ⌥-click to change the folder", "存成笔记": "Save notes", "更多": "More", "讲给我听": "Explain it to me", "面谈是说出来的。按住麦克风，用 60 秒把这篇讲一遍；说完再对照原文，看漏了什么。": "Interviews are spoken. Hold the mic and explain this paper in 60 seconds, then check against the paper for what you missed.", "🎙 开始说": "🎙 Start talking", "说的话会出现在这里，也可以直接打字": "What you say appears here; you can also type", "一句话": "One line", "局限": "Limits", "想问导师": "Question for the professor", "从复述带入": "Bring in from recap", "AI 起草": "AI draft", "存到 Obsidian": "Save to Obsidian", "复制 Markdown": "Copy Markdown", "下载 .md": "Download .md", "导出图片": "Export image", "成品草稿": "Drafts", "AI 草稿": "AI draft", "AI 先写，你来改。复述和目的卡的回答仍由你自己写。": "AI writes, you edit. Your recap and question-card answer stay yours.", "模拟面谈": "Mock interview", "开始模拟面谈": "Start mock interview", "这篇里值得学的表达": "Phrases worth learning", "从原文里挑出可以在面谈和邮件里用的学术表达。点一条就复制。": "Academic phrases from the paper you can reuse in interviews and emails. Click one to copy.", "挑出表达": "Pick phrases", "论文列表": "Paper list", "我的论文": "My papers", "导师论文包": "Professor packs", "我": "Me", "arXiv 编号或 PDF 链接": "arXiv ID or PDF link", "添加": "Add", "上传一个 PDF": "Upload a PDF", "Zotero、EndNote 导出的文献列表": "Reference list exported from Zotero or EndNote", "导入 .bib / .ris": "Import .bib / .ris", "输入老师的名字，从 OpenAlex 找到他近年的论文，挑几篇建成论文包，按顺序读。读完可以生成一张“研究线”卡片。": "Enter a professor's name to find their recent papers on OpenAlex, then build a pack and read them in order. When done, generate a \"research line\" card.", "老师名字（英文），如 Takashi Abe": "Professor's name in English, e.g. Takashi Abe", "找": "Find", "把 noesis-pack.json 拖进窗口": "Drop noesis-pack.json into the window", "选文件": "Choose file", "粘贴": "Paste", "把知识包 JSON 粘到这里": "Paste the knowledge-pack JSON here", "理解": "Insights", "全部论文和理解存成 Markdown": "Save all papers and insights as Markdown", "导出 Markdown": "Export Markdown", "我的背景和方向（AI 解释、草稿、首联信都用它）": "My background and direction (used for AI explanations, drafts and first-contact emails)", "比如：临床医学本科，想做人机交互里的“何时出手帮忙”": "e.g. Clinical medicine undergrad, interested in \"when to step in and help\" in HCI", "概念清单": "Concept list", "全部": "All", "在补": "Learning", "懂": "Known", "导出清单": "Export list", "清掉知识包": "Clear knowledge pack", "论文只从你给的链接或上传的文件读取；笔记和 key 只存在这台设备的浏览器里。": "Papers are read only from the link or file you give; notes and keys stay in this device's browser.", "输出语言（翻译、AI 回答、能聊卡）": "Output language (translation, AI answers, talk card)", "Claude 模型": "Claude model", "Opus 5.5（更强，贵一倍）": "Opus 5.5 (stronger, twice the price)", "Haiku 5.5（最便宜）": "Haiku 5.5 (cheapest)", "其他服务（OpenAI 兼容接口）": "Other service (OpenAI-compatible)", "接口地址（以 /v1 或域名结尾）": "Endpoint (ending in /v1 or the domain)", "模型": "Model", "模型名": "Model name", "模型能看图": "Model can read images", "先用哪家": "Use first", "自动": "Auto", "其他": "Other", "深色模式下把论文页反色": "Invert paper pages in dark mode", "陪读提醒（带出旧理解、读完一节轻问一句）": "Reading nudges (bring back old insights, a light question after each section)", "图版外观（图版编号、红笔圈、便利贴）": "Plate look (plate numbers, red circles, sticky notes)", "批注本外观（页边写旁注，不用卡片）": "Margin-notebook look (notes in the margin, no cards)", "Obsidian 库名（不填就用最近打开的库）": "Obsidian vault name (blank = last opened vault)", "比如 我的笔记库": "e.g. My Notes", "存到库里的文件夹": "Folder in the vault", "完成": "Done", "备份 / 换设备": "Backup / move devices", "导出全部数据": "Export all data", "导入备份": "Import backup", "包含论文列表、批注、术语、复述和设置；不含 API key 和上传的 PDF。": "Includes the paper list, notes, terms, recaps and settings; not API keys or uploaded PDFs.", "快捷键（?）": "Shortcuts (?)", "搜原文、批注和术语": "Search the paper, notes and terms", "上一个": "Previous", "下一个": "Next", "关闭": "Close", "大白话": "Plain words", "批注": "Note", "高亮": "Highlight", "记成理解": "Save as insight", "翻译": "Translate", "问 AI": "Ask AI", "记成术语": "Save as term", "解释公式": "Explain formula", "跳到图 →": "Go to figure →", "概念解释": "Concept explanation", "贴 arXiv 编号或 PDF 链接，或把 PDF 拖进来": "Paste an arXiv ID or PDF link, or drop a PDF here", "选一个 PDF": "Choose a PDF", "先试一篇": "Try a sample", "快捷键": "Shortcuts", "阅读": "Reading", "骨架 · 精读 · 读完": "Skeleton · Close read · Done", "读完 · 回到正文": "Done · Back to the text", "下一页 · 上一页": "Next page · Previous page", "下一节 · 上一节": "Next section · Previous section", "开头 · 结尾": "Start · End", "全文搜索": "Search the paper", "对照翻译开关": "Toggle side-by-side translation", "鼠标下这段改成大白话": "Rewrite the paragraph under the mouse in plain words", "选中文字后": "With text selected", "在输入框里打字时快捷键不生效。": "Shortcuts are off while typing in a field.", "打开或关上这张卡，": "Open or close this card,", "关闭。": "to close.", "粘回 AI 的回复": "Paste back the AI's reply", "贴给 AI，再粘回来": "Give it to an AI, paste the reply back", "取消": "Cancel", "贴给任何 AI，把完整回复粘到下面。": "Give this to any AI and paste its full reply below.", "AI 的回复": "AI reply", "粘贴 AI 的回复": "Paste the AI's reply", "用这个回复": "Use this reply", "复制 prompt": "Copy prompt", "其他服务": "Other service", "arXiv 1706.03762 · 示例论文": "arXiv 1706.03762 · sample paper", "浏览器存储已满或不可用，这次的修改没有保存。": "Browser storage is full or unavailable; this change wasn't saved.", "已复制。": "Copied.", "（全文没取到，请在 Noesis 里重试）": "(Full text wasn't fetched; retry in Noesis)", "无法自动复制，已放到能聊卡下面，可以手动复制。": "Couldn't copy automatically; it's below the talk card to copy by hand.", "最有用的点": "Most useful point", "没懂的地方": "What I didn't get", "和我关心的问题": "How it links to my question", "想问作者": "Question for the authors", "从列表里删除这篇论文，并清空它的批注、术语和复述？": "Remove this paper from the list and clear its notes, terms and recap?", "还没有论文。在上面输入 arXiv 编号、PDF 链接，或上传 PDF。": "No papers yet. Enter an arXiv ID or PDF link above, or upload a PDF.", "上传 PDF": "Upload PDF", "删除": "Delete", "（正在读取标题…）": "(Reading title…)", "其他论文": "Other papers", "正在读取标题…": "Reading title…", "没有 PDF": "No PDF", "这篇没有公开的 PDF。下载后在论文列表里点“上传 PDF”，就能接着读。": "This paper has no open PDF. Download it, then click \"Upload PDF\" in the paper list to keep reading.", "加载 PDF.js…": "Loading PDF.js…", "加载 PDF…": "Loading PDF…", "（没读到标题，点这里手动填写）": "(No title found; click to enter one)", "加载失败": "Failed to load", "PDF 加载失败。有的网站不允许网页直接读取，可以先下载，再用“上传 PDF”。": "The PDF didn't load. Some sites block direct reading from a web page; download it and use \"Upload PDF\".", "现在离线，这篇要联网才能打开。上传过的 PDF 可以离线读。": "You're offline; this paper needs a connection. Uploaded PDFs work offline.", "我的批注": "My notes", "展开": "Expand", "收起": "Collapse", "再问": "Ask again", "接着问…": "Follow up…", "编辑": "Edit", "写批注": "Write a note", "选中一句话，写下你的理解。批注会贴在这里，和原文对齐。": "Select a sentence and write what you understood. Notes sit here, lined up with the text.", "看批注": "See notes", "一句话概括": "One-line summary", "方法（关键设计）": "Method (key design)", "一个可以问研究者的具体问题": "A concrete question to ask the researchers", "Markdown 已复制，正在打开 Obsidian…": "Markdown copied; opening Obsidian…", "日语": "Japanese", "英文": "English", "原文": "Original", "术语": "Terms", "正在读取全文…": "Reading full text…", "没找到": "Not found", "正在查找这篇文献…": "Looking up this reference…", "没查到这篇文献的详细信息。": "No details found for this reference.", "加入我的论文": "Add to my papers", "已加入": "Added", "已在列表里": "Already in the list", "打开原文 ↗": "Open original ↗", "还在读取全文，稍等再点。": "Still reading the full text; try again in a moment.", "没填 AI key，prompt 已复制。标重点需要 AI 直接返回，才能在原文上画出来。": "No AI key; prompt copied. Highlights need a direct AI reply to be drawn on the paper.", "正在标…": "Marking…", "没有拿到可读的结果": "No readable result", "重新标一次": "Mark again", "正在查找…": "Searching…", "没找到。试试英文全名，或者换个拼法。": "Not found. Try the full English name or another spelling.", "选出是这位老师的那一个：": "Pick the right person:", "、": ", ", "OpenAlex 连不上，稍后再试。": "Can't reach OpenAlex; try again later.", "正在读取论文…": "Reading papers…", "可直接读": "Readable now", "需上传 PDF": "Needs PDF upload", "建成论文包": "Build pack", "读取失败，稍后再试。": "Couldn't load; try again later.", "至少勾一篇。": "Tick at least one.", "我的论文包": "My packs", "首联信草稿": "First-contact email draft", "重写首联信": "Rewrite the email", "写首联信草稿": "Draft a first-contact email", "复制信": "Copy email", "重新生成研究线": "Regenerate research line", "生成研究线": "Generate research line", "面谈一页纸": "Interview one-pager", "删除论文包": "Delete pack", "删除这个论文包？里面的论文和笔记会保留在“我的论文”里。": "Delete this pack? Its papers and notes stay in \"My papers\".", "没填 AI key，prompt 已复制。": "No AI key; prompt copied.", "整理中…": "Working…", "请求失败，prompt 已复制。": "Request failed; prompt copied.", "没填 AI key：prompt 已复制，可以贴到任意 AI 聊天工具。": "No AI key: prompt copied; paste it into any AI chat.", "AI 正在还原公式…": "AI is reconstructing the formula…", "AI 请求失败，prompt 已复制。": "AI request failed; prompt copied.", "中文对照": "Chinese version", "没有从这个文件里读到文献。": "No references found in this file.", "这篇的 PDF 不在这台设备上了。把它拖进来，批注都还在": "This paper's PDF isn't on this device anymore. Drop it here; your notes are still here", "重新选这篇的 PDF": "Choose this paper's PDF again", "没找到图注。": "No caption found.", "正在找图注…": "Looking for the caption…", "没识别出章节标题，可以用翻页按钮读。": "No section headings found; use the page buttons.", "标成没读完": "Mark as unread", "标成读完": "Mark as read", "在论文里选中一个词，点“记成术语”。之后全文出现它的地方都会画上虚线。": "Select a word in the paper and click \"Save as term\". Every place it appears gets a dotted underline.", "删除术语": "Delete term", "知识差": "Knowledge gap", "我的解释": "My explanation", "没找到“结论”标题，先跳到最后一页。": "No \"Conclusion\" heading found; jumping to the last page.", "先用一句话写下这篇在解决什么问题。": "First write one sentence on what problem this paper solves.", "都不填时，AI 步骤会复制 prompt，让你粘到别处问。": "With neither filled in, AI steps copy the prompt for you to ask elsewhere.", "其他服务还没填模型名，有的服务会因此报错。": "The other service has no model name yet; some services will error.", "■ 停": "■ Stop", "先填能聊卡。": "Fill in the talk card first.", "认不出来。贴 arXiv 编号（如 2602.00880）或 http 开头的 PDF 链接，也可以直接拖 PDF 进来。": "Not recognised. Paste an arXiv ID (e.g. 2602.00880) or a PDF link starting with http, or drop a PDF in.", "重新出一组题？这一轮的回答会清掉。": "New set of questions? This round's answers will be cleared.", "这台设备不能保存上传的 PDF。": "This device can't store uploaded PDFs.", "请输入 arXiv 编号（如 1706.03762）或以 http 开头的 PDF 链接。": "Enter an arXiv ID (e.g. 1706.03762) or a PDF link starting with http.", "这台设备不能保存上传的 PDF，只能本次阅读。": "This device can't store uploaded PDFs; reading this session only.", "（": " (", "比如：老师追问时，我能讲清它最关键的设计吗？": "e.g. If the professor follows up, can I explain its key design?", "比如：哪个方法能借到我的计划里，要改什么？": "e.g. Which method can I borrow for my plan, and what would change?", "比如：对象像我的病人吗？效果有多大？": "e.g. Are the subjects like my patients? How big is the effect?", "比如：五页讲完，每页一句什么结论？": "e.g. Five slides: one conclusion per slide?", "比如：它到底发现了什么，可信到什么程度？": "e.g. What did it actually find, and how far can I trust it?", "面谈问题": "Interview questions", "可借的方法": "Methods to borrow", "组会幻灯": "Lab-meeting slides", "临床判断": "Clinical judgement", "不确定": "Not sure", "不懂": "Don't know", "prompt 已复制。": "Prompt copied.", "没能自动复制，点“复制 prompt”。": "Couldn't copy automatically; click \"Copy prompt\".", "先把 AI 的回复粘进来。": "Paste the AI's reply first.", "这次想弄明白的一个问题": "One question to figure out this time", "用这句": "Use this", "重新从知识包载入概念？已勾的状态会保留在概念清单里。": "Reload concepts from the knowledge pack? Your ticks stay in the concept list.", "正在列…": "Listing…", "从知识包重新载入": "Reload from knowledge pack", "重新列一次": "List again", "通用知识，不是这篇写的": "General knowledge, not from this paper", "改": "Edit", "跳到第一次出现的地方": "Jump to the first mention", "通用知识": "General knowledge", "（没有解释）": "(No explanation)", "点一下改成“不确定”": "Click to change to \"Not sure\"", "先自己勾懂不懂，再看解释。勾“懂”的以后的论文自动跳过。": "Tick whether you know it first, then read the explanation. Concepts marked \"Known\" are skipped in later papers.", "看原文怎么说": "See what the paper says", "先用自己的话写下回答。": "Write your answer in your own words first.", "正在对照原文…": "Checking against the paper…", "已改过": "Edited", "还没改": "Not edited", "复制": "Copy", "重写": "Rewrite", "重写会盖掉你改过的内容。继续吗？": "Rewriting will replace your edits. Continue?", "AI 正在写草稿…": "AI is drafting…", "这个文件不是 Noesis 知识包（缺 noesis_pack 字段）。": "This file isn't a Noesis knowledge pack (no noesis_pack field).", "知识包": "Knowledge pack", "读不了这个文件：不是 JSON。": "Can't read this file: not JSON.", "已过": "Past", "这一栏是空的。": "This column is empty.", "读论文时勾“懂／不确定／不懂”，或导入知识包，概念会出现在这里。": "Tick \"Known / Not sure / Don't know\" while reading, or import a knowledge pack, and concepts show up here.", "从清单里删掉": "Remove from list", "粘进来的不是完整的 JSON。": "The pasted text isn't complete JSON.", "清掉知识包？概念清单里你自己勾过的保留，来自知识包的删掉。": "Clear the knowledge pack? Concepts you ticked yourself stay; those from the pack are removed.", "这里认 PDF 和知识包（.json）。": "This accepts PDFs and knowledge packs (.json).", "和我课题的连接": "Link to my project", "连接": "Link", "概念": "Concept", "反例或局限": "Counterexample or limit", "悬题": "Open question", "未命名论文": "Untitled paper", "理解的类别": "Insight type", "这条理解（一句话，50 字以内）": "This insight (one sentence, under 50 words)", "展开说（可以不写）": "Say more (optional)", "锚词：别的论文出现这些词时带出这条": "Anchor words: bring this back when other papers use them", "锚词，逗号分隔": "Anchor words, comma-separated", "记下": "Save", "追加": "Append", "读的时候选中一句，按 I 记成理解；它会在别的论文里遇到同样的词时回来。": "While reading, select a sentence and press I to save an insight; it comes back when another paper uses the same words.", "改回开着": "Reopen", "标成已答": "Mark answered", "那篇论文已经不在论文列表里了。": "That paper is no longer in the paper list.", "回到开头（Home）": "Back to start (Home)", "记一条理解": "Save an insight", "看旧理解": "See past insights", "记一条理解？": "Save an insight?", "这节不记": "Skip this section", "全文还在读取，稍等再按 W。": "Still reading the full text; press W again in a moment.", "这里没找到正文段落。把鼠标移到那一段上再按 W。": "No body paragraph here. Move the mouse over the paragraph and press W again.", "上一段还在改写。": "Still rewriting the previous paragraph.", "正在改写这一段…": "Rewriting this paragraph…", "换个说法": "Say it another way", "未命名": "Untitled", "AI 思考中…": "AI is thinking…", "AI 没有返回可读的结果": "The AI returned nothing readable", "AI 没有返回可读的译文": "The AI returned no readable translation", "再讲一遍": "Explain again", "看示范回答": "See the model answer", "下次先补：": "Work on next:", "个术语": "terms", "像当面回答一样写下来（也可以先说出口再整理）": "Write it as you'd answer in person (or say it first, then tidy up)", "先写下你的回答。": "Write your answer first.", "先在下面写一两句你的背景和想做的方向。": "First write a line or two below on your background and direction.", "先讲几句，再对照原文。": "Say a few sentences first, then check against the paper.", "出题中…": "Writing questions…", "分钟": "min", "去看": "Go see", "只给难句和生词，其余保留英文": "Only hard sentences and new words; the rest stays in English", "天": "days", "学习": "Learn", "学习模式需要 AI key：要由 AI 挑出难句和生词。": "Learning mode needs an AI key: the AI picks the hard sentences and new words.", "对照": "Side by side", "挑选中…": "Picking…", "提交回答": "Submit answer", "整段翻译": "Full translation", "条批注": "notes", "查引用…": "Checking citations…", "查引用失败，稍后再试。": "Citation lookup failed; try again later.", "没填 AI key，写信用的 prompt 已复制。": "No AI key; the email prompt is copied.", "没填 AI key，出题用的 prompt 已复制。": "No AI key; the question prompt is copied.", "没填 AI key，点评用的 prompt 已复制。": "No AI key; the feedback prompt is copied.", "没找到摘要和结论。可以打开“对照翻译”逐页翻。": "No abstract or conclusion found. Open \"Translate\" to go page by page.", "没有拿到点评": "No feedback came back", "没有拿到结果": "No result came back", "没有拿到草稿": "No draft came back", "没有拿到题目": "No questions came back", "没查到可直接读的引用文献。": "No cited papers with an open PDF found.", "点一下记成术语": "Click to save as a term", "点评中…": "Reviewing…", "翻译摘要和结论…": "Translating abstract and conclusion…", "翻译本页": "Translate this page", "起草中…": "Drafting…", "读完了。按 R 写三句话、存成笔记。": "Finished. Press R to write three sentences and save notes.", "读完了。点上面的 3，写三句话、存成笔记。": "Finished. Click 3 above to write three sentences and save notes.", "跳过": "Skip", "输出语言是英文，不需要翻译。可以在 ⚙︎ 里改成中文或日本語。": "The output language is English, so there's nothing to translate. Switch it to 中文 or 日本語 in ⚙︎.", "还没有批注或理解可以导出。": "No notes or insights to export yet.", "这一轮问完了。答得不顺的题，可以过几天再练一次。": "That's the round. Practise the shaky ones again in a few days.", "这个文件不是 Noesis 的备份。": "This file isn't a Noesis backup.", "这个论文包里还没有你的笔记。先读一两篇，写下批注或能聊卡，信才有具体内容。": "No notes in this pack yet. Read a paper or two and write notes or a talk card so the email has something concrete.", "这个词已经记过了。": "This term is already saved.", "这段不难，直接读原文": "This part is easy; read the original", "选一个文件夹存笔记，比如 Obsidian 库里的 Noesis。": "Choose a folder for your notes, e.g. Noesis in your Obsidian vault.", "重新开始": "Start over", "重新挑": "Pick again", "重新翻译": "Translate again", "面谈": "Interview", "（图注）": "(caption)", "（无）": "(none)", "（标题）": "(title)", "（跳过）": "(skipped)", "🎙 说": "🎙 Talk", "顺着引用读目前只支持 arXiv 论文。": "Following citations only works for arXiv papers for now.", "这篇还没留下批注。读的时候选中一句按 N 批注、按 I 记成理解，会出现在这里。": "No notes on this paper yet. While reading, select a sentence and press N for a note or I for an insight; they show up here.", "界面语言 · Interface": "Interface language", "还没看": "not opened yet", "还没读。": "Not read yet.", "AI 扮演这篇论文的作者，像面谈一样问你 5 个问题。你答完，它对照原文点评，并给出可以直接说出口的示范回答。日语面谈就把 ⚙︎ 里的输出语言切到日本語。": "The AI plays the paper's author and asks you 5 questions like an interview. After you answer, it checks against the paper and gives a model answer you can say out loud. For a Japanese interview, set the output language in ⚙︎ to 日本語."};
     const UI_RULES = [
+      [/^正在下载 PDF(?: · (\d+)%)?…?$/, (m, n) => (n ? `Downloading PDF · ${n}%` : "Downloading PDF…")],
       [/^读了 (\d+) 分钟$/, "Read for $1 min"], [/^导师 · (.+)$/, "Professor · $1"], [/^理解 · (.+)$/, (m, a) => `Insight · ${tr(a)}`],
       [/^还有 (\d+) 条$/, "$1 more"], [/^框选区域 · p\.(\d+)/, "Selected area · p.$1"], [/^全文 (\d+) 处$/, "$1 in the paper"], [/^(\d+) 处$/, "$1×"],
       [/^可能是：/, "Maybe: "], [/^(.+, .+) 等$/, "$1 et al."], [/^被引 (\d+)$/, "Cited $1"], [/^(\d+) 篇$/, "$1 papers"],
@@ -1572,7 +1882,30 @@
       try {
         const lib = await ensurePdfJs();
         $("pageCounter").textContent = "加载 PDF…";
-        const doc = await lib.getDocument(source).promise;
+        // a big blank page for ten seconds reads as "broken": say what is happening, with progress when the size is known
+        const note = el("div", "load-note");
+        note.setAttribute("role", "status");
+        const bar = el("span", "load-bar"); bar.append(document.createElement("i"));
+        note.append(bar, el("span", "load-t", tr("正在下载 PDF…")));
+        pagesBox.replaceChildren(note);
+        const task = lib.getDocument(source);
+        task.onProgress = ({ loaded, total }) => {
+          if (token !== loadToken || !total) return;
+          const pct = Math.min(100, Math.round((loaded / total) * 100));
+          note.querySelector("i").style.width = `${pct}%`;
+          note.querySelector(".load-t").textContent = tr(`正在下载 PDF · ${pct}%`);
+        };
+        let doc;
+        try { doc = await task.promise; }
+        catch (err) {
+          // pdf.js asks for byte ranges; some hosts (and redirects such as arxiv.org/pdf/…) refuse them. One plain download usually works.
+          if (!source.url || token !== loadToken) throw err;
+          console.warn("range load failed, retrying as one download", err);
+          note.querySelector(".load-t").textContent = tr("正在下载 PDF…");
+          const res = await fetch(source.url);
+          if (!res.ok) throw err;
+          doc = await lib.getDocument({ data: new Uint8Array(await res.arrayBuffer()) }).promise;
+        }
         if (token !== loadToken) return;
         const info = [];
         for (let n = 1; n <= doc.numPages; n++) {
@@ -1606,6 +1939,7 @@
         if (token !== loadToken) return;
         console.error(error);
         $("pageCounter").textContent = "加载失败";
+        pagesBox.querySelector(".load-note")?.remove();
         showToast(navigator.onLine
           ? "PDF 加载失败。有的网站不允许网页直接读取，可以先下载，再用“上传 PDF”。"
           : "现在离线，这篇要联网才能打开。上传过的 PDF 可以离线读。");
@@ -6174,6 +6508,1295 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         return title.length > 8 ? title.slice(0, 200) : "";
       } catch { return ""; }
     }
+  </script>
+  <script>
+    // ---------- 跨篇阅读（2026-12-03） ----------
+    // One question across several papers: Noesis picks the passages most likely to answer it, the reader
+    // judges each (supports / contradicts / irrelevant) and writes the claim. AI only checks; it never writes the claim.
+    (() => {
+      const XP_KEY = "noesis.reader.v10.cross";
+      const XP_DRAFT_KEY = "noesis.reader.v10.crossDraft";
+      const xp = $("xp"), stream = $("xpStream"), tableBox = $("xpTable"), cmpBox = $("xpCmp");
+      const rt = new Map();            // doc id -> { pdf, paras, pages }
+      let S = null;                    // the saved session
+      let focusId = null;
+      let busy = "";
+      let saveTimer = null;
+
+      const blank = () => ({ q: "", kw: "", docs: [], passages: {}, order: [], cands: {}, claim: "", cols: ["做法", "结果"], cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, view: "stream", picks: [] });
+      const load = () => { S = { ...blank(), ...readJson(XP_KEY, {}) }; };
+      const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => writeJson(XP_KEY, S), 250); };
+      const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const docOf = (id) => S.docs.find((d) => d.id === id);
+      const shown = () => S.order.map((id) => S.passages[id]).filter(Boolean);
+      const aiReady = () => { try { return route().length > 0; } catch { return false; } };
+      const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+
+      // ---------- English interface ----------
+      if (UI === "en") {
+        Object.assign(UI_EN, { "跨篇阅读": "Across papers", "问题": "Question", "这次想跨篇弄明白什么？": "What do you want to work out across these papers?", "段落流": "Passages", "表格": "Table", "并排看": "Side by side",
+          "我的结论": "My claim", "只有你写": "Only you write it", "先看 AI 草答": "Show AI draft first", "导出结论卡": "Export claim card", "覆盖": "Coverage", "支持": "Supports", "相反": "Contradicts", "无关": "Irrelevant",
+          "核过": "Checked", "未看": "Unread", "已判断": "Judged", "未判断": "Not judged", "收起表格": "Fold table", "整张表": "Whole table", "全段": "Whole paragraph", "译": "Translate", "看原页": "Open page", "无页码 · 网页全文": "No page · web full text", "找段落": "Find passages", "关键词": "Keywords", "AI 列关键词": "AI keywords",
+          "导入 PDF 或网页全文": "Import PDFs or web full text", "从论文列表选": "From my papers", "回到单篇阅读（Esc）": "Back to single paper (Esc)", "资料和关键词": "Sources and keywords", "核对": "Check",
+          "回去改": "Go back and fix", "仍然导出": "Export anyway", "存到 Obsidian": "Save to Obsidian", "复制 Markdown": "Copy Markdown", "下载 .md": "Download .md", "新问题": "New question", "跨篇读": "Across papers" });
+        UI_RULES.push([/^已看 (\d+) \/ (\d+) 篇$/, "Read $1 / $2"], [/^(\d+) 篇的覆盖$/, "Coverage of $1"], [/^再给 3 段$/, "3 more"]);
+      }
+      const T = (s) => tr(s);
+
+      // ---------- sources ----------
+      function guessLabel(fileName, text) {
+        const base = fileName.replace(/\.[a-z0-9]+$/i, "");
+        const m = base.match(/^([A-Za-zÀ-ÿ]+)[_\- ]?((?:19|20)\d\d)?/);
+        let sur = m ? m[1] : base.slice(0, 18);
+        sur = sur.charAt(0).toUpperCase() + sur.slice(1).toLowerCase();
+        let year = (m && m[2]) || "";
+        if (!year && text) {
+          const now = new Date().getFullYear() + 1, count = {};
+          for (const y of text.matchAll(/\b(19[89]\d|20[0-4]\d)\b/g)) if (+y[1] <= now) count[y[1]] = (count[y[1]] || 0) + 1;
+          year = Object.entries(count).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] || "";
+        }
+        return year ? `${sur} ${year}` : sur;
+      }
+      function retag() {
+        const used = new Set();
+        for (const d of S.docs) {
+          const letters = (d.label || "X").normalize("NFD").replace(/[^A-Za-z]/g, "") || "X";
+          let tag = letters[0].toUpperCase(), k = 1;
+          while (used.has(tag) && k < letters.length) tag = letters[0].toUpperCase() + letters[k++].toUpperCase();
+          while (used.has(tag)) tag += "X";
+          used.add(tag); d.tag = tag;
+        }
+      }
+      async function ensureLib() {
+        if (!pdfjsLib) { pdfjsLib = await import(PDF_JS_URL); pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL; }
+        return pdfjsLib;
+      }
+      async function openDoc(d) {
+        if (rt.has(d.id)) return rt.get(d.id);
+        const r = {};
+        if (d.kind === "pdf") {
+          const bytes = await idbGet(`xp:${d.id}`);
+          if (!bytes) throw new Error("missing");
+          const lib = await ensureLib();
+          r.pdf = await lib.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
+        } else r.paras = (await kvGet(`xp-web:${d.id}`).catch(() => null)) || [];
+        rt.set(d.id, r);
+        return r;
+      }
+      async function addPdfBytes(bytes, name) {
+        const id = `x${uid()}`;
+        await idbPut(`xp:${id}`, bytes);
+        const d = { id, kind: "pdf", name, label: guessLabel(name) };
+        S.docs.push(d);
+        try {
+          const r = await openDoc(d);
+          if (!/\d{4}/.test(d.label)) {
+            const tc = await (await r.pdf.getPage(1)).getTextContent();
+            d.label = guessLabel(name, tc.items.map((i) => i.str).join(" "));
+          }
+        } catch { d.broken = true; }
+      }
+      async function addFiles(files) {
+        if (!files.length) return;
+        setBusy(`正在读入 ${files.length} 份资料…`);
+        for (const f of files) {
+          try {
+            if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) await addPdfBytes(await f.arrayBuffer(), f.name);
+            else {
+              const parsed = parseWeb(await f.text(), f.name);
+              if (!parsed.paras.length) { showToast(`${f.name} 里没读到正文段落。`); continue; }
+              const id = `x${uid()}`;
+              await kvPut(`xp-web:${id}`, parsed.paras);
+              S.docs.push({ id, kind: "web", name: f.name, label: parsed.label || guessLabel(f.name), title: parsed.title || "" });
+              rt.set(id, { paras: parsed.paras });
+            }
+          } catch (e) { console.warn(e); showToast(`${f.name} 没读进来。`); }
+        }
+        retag(); setBusy(""); persist(); render();
+      }
+      async function addLink(url) {
+        try {
+          setBusy("正在下载 PDF…");
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(res.status);
+          const name = decodeURIComponent(new URL(url, location.href).pathname.split("/").pop() || "paper.pdf");
+          await addPdfBytes(await res.arrayBuffer(), name);
+          retag(); persist();
+        } catch { showToast("这个链接不让网页直接下载。先下载到本机，再用“导入”。"); }
+        setBusy(""); render();
+      }
+      // a ready-made set, so a first-time reader sees the whole loop before finding three PDFs of their own.
+      // Three open arXiv papers that answer one question differently: Vaswani et al. vary the head count,
+      // Michel et al. and Voita et al. prune most heads away.
+      const SAMPLE_SET = {
+        q: "多头注意力里，头越多越好吗？能剪掉多少个头？",
+        kw: "heads, attention heads, number of heads, single head, pruning, pruned, BLEU",
+        papers: [["https://arxiv.org/pdf/1706.03762", "Vaswani 2017"], ["https://arxiv.org/pdf/1905.10650", "Michel 2019"], ["https://arxiv.org/pdf/1905.09418", "Voita 2019"]],
+      };
+      async function trySample() {
+        S.q = SAMPLE_SET.q; S.kw = SAMPLE_SET.kw; $("xpQ").value = S.q; persist(); render();
+        let n = 0;
+        for (const [url, label] of SAMPLE_SET.papers) {
+          setBusy(T(`正在下载示例论文 ${++n} / ${SAMPLE_SET.papers.length}…`));
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(res.status);
+            await addPdfBytes(await res.arrayBuffer(), `${label}.pdf`);
+            S.docs[S.docs.length - 1].label = label;
+            retag(); persist();
+          } catch { setBusy(""); showToast("示例论文没下载下来（要联网）。也可以直接导入自己的 PDF。"); render(); return; }
+        }
+        setBusy(""); render();
+        await findPassages();
+      }
+      async function addFromLibrary(p) {
+        try {
+          let bytes = p.source === "upload" ? await idbGet(p.id) : null;
+          if (!bytes && p.pdfUrl) bytes = await (await fetch(p.pdfUrl)).arrayBuffer();
+          if (!bytes) throw new Error("none");
+          const short = (p.title || p.meta || "paper").slice(0, 60);
+          await addPdfBytes(bytes, p.uploadedName || `${short}.pdf`);
+          const d = S.docs[S.docs.length - 1];
+          d.title = p.title || "";
+          retag(); persist(); render();
+        } catch { showToast("这篇的 PDF 取不到。先在单篇阅读里打开一次，或下载后导入。"); }
+      }
+      function removeDoc(id) {
+        const d = docOf(id); if (!d) return;
+        if (!confirm(`从这次的资料里拿掉 ${d.label}？它的段落判断也会一起清掉。`)) return;
+        S.docs = S.docs.filter((x) => x.id !== id);
+        for (const pid of Object.keys(S.passages)) if (S.passages[pid].doc === id) delete S.passages[pid];
+        S.order = S.order.filter((pid) => S.passages[pid]);
+        delete S.cands[id]; delete S.cells[id];
+        rt.delete(id);
+        idbDelete(`xp:${id}`); kvPut(`xp-web:${id}`, null).catch(() => {});
+        retag(); persist(); render();
+      }
+
+      // ---------- web full text (PMC JATS XML, HTML, plain text) ----------
+      const SEC_ZH = [[/^(abstract|summary)/i, "摘要"], [/^(introduction|background)/i, "引言"], [/^(methods?|materials|participants|design|procedure)/i, "方法"], [/^results?/i, "结果"], [/^discussion/i, "讨论"], [/^conclusions?/i, "结论"], [/limitations/i, "局限"]];
+      const secName = (t) => { const s = (t || "").replace(/^\d+(\.\d+)*\.?\s*/, "").replace(/[.:：。]+$/, "").trim(); for (const [re, zh] of SEC_ZH) if (re.test(s)) return zh; return s.slice(0, 32); };
+      function parseWeb(text, name) {
+        const head = text.trimStart().slice(0, 800);
+        if (/^<\?xml|<!DOCTYPE article|<article[\s>]/i.test(head) || /\.n?xml$/i.test(name)) return parseJats(text, name);
+        if (/<!doctype html|<html/i.test(head) || /\.html?$/i.test(name)) return parseHtml(text, name);
+        return parseTxt(text, name);
+      }
+      function pushPara(paras, sec, kind, text, extra = {}) {
+        if (!text || text.length < 25) return;
+        const n = paras.filter((p) => p.sec === sec).length + 1;
+        paras.push({ sec, n, kind, text, ...extra });
+      }
+      function parseJats(text, name) {
+        const doc = new DOMParser().parseFromString(text, "application/xml");
+        if (doc.querySelector("parsererror")) return parseTxt(text.replace(/<[^>]+>/g, " "), name);
+        const txt = (n) => (n?.textContent || "").replace(/\s+/g, " ").trim();
+        const meta = doc.querySelector("article-meta");
+        const title = txt(meta?.querySelector("title-group article-title"));
+        const sur = txt(meta?.querySelector('contrib[contrib-type="author"] surname') || meta?.querySelector("surname"));
+        const year = txt(meta?.querySelector('pub-date[pub-type="epub"] year') || meta?.querySelector('pub-date[date-type="pub"] year') || meta?.querySelector("pub-date year"));
+        const paras = [];
+        const abs = meta?.querySelector("abstract:not([abstract-type])") || meta?.querySelector("abstract");
+        abs?.querySelectorAll("p").forEach((p) => pushPara(paras, "摘要", "para", txt(p)));
+        const body = doc.querySelector("body");
+        body?.querySelectorAll("p").forEach((p) => {
+          if (p.closest("table-wrap") || p.parentElement.closest("p")) return;
+          const sec = p.closest("sec");
+          const clone = p.cloneNode(true);
+          clone.querySelectorAll("table-wrap, fig").forEach((x) => x.remove());
+          pushPara(paras, p.closest("fig") ? "图注" : secName(txt(sec?.querySelector(":scope > title")) || "正文"), "para", txt(clone));
+        });
+        doc.querySelectorAll("table-wrap").forEach((tw) => {
+          const cap = txt(tw.querySelector("label")) || "表";
+          const capText = txt(tw.querySelector("caption"));
+          const rows = [...tw.querySelectorAll("tr")].map((tr) => [...tr.children].map((c) => txt(c)).join("  |  ")).filter(Boolean);
+          if (rows.length) pushPara(paras, "表格", "table", `${capText}\n${rows.join("\n")}`, { cap: cap.replace(/^table/i, "表"), rows, capText });
+        });
+        return { paras, title, label: sur ? `${sur}${year ? ` ${year}` : ""}` : "" };
+      }
+      function parseHtml(text, name) {
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        const txt = (n) => (n?.textContent || "").replace(/\s+/g, " ").trim();
+        const paras = []; let sec = "正文";
+        doc.querySelectorAll("h1,h2,h3,h4,p,li,table").forEach((n) => {
+          if (/^H\d$/.test(n.tagName)) { sec = secName(txt(n)) || sec; return; }
+          if (n.tagName === "TABLE") {
+            const rows = [...n.querySelectorAll("tr")].map((tr) => [...tr.children].map((c) => txt(c)).join("  |  ")).filter(Boolean);
+            if (rows.length) pushPara(paras, sec, "table", rows.join("\n"), { rows, cap: "表" });
+          } else if (!n.closest("table")) pushPara(paras, sec, "para", txt(n));
+        });
+        return { paras, title: txt(doc.querySelector("h1") || doc.querySelector("title")), label: "" };
+      }
+      function parseTxt(text, name) {
+        const paras = []; let sec = "正文";
+        for (const block of text.split(/\n\s*\n/)) {
+          const t = block.replace(/\s+/g, " ").trim();
+          if (!t) continue;
+          if (t.length < 60 && !/[.。:：;；]$/.test(t)) { sec = secName(t) || sec; continue; }
+          pushPara(paras, sec, "para", t);
+        }
+        return { paras, title: "", label: "" };
+      }
+
+      // ---------- PDF: lines, columns, tables and paragraphs (also on landscape pages) ----------
+      const HEAD_RE = /^(\d+(\.\d+)*\.?\s*)?(abstract|summary|introduction|background|methods?|materials and methods|participants|procedures?|measures|statistical analys[ie]s|results?|discussion|conclusions?|limitations|strengths and limitations|references|bibliography|acknowledg(e)?ments?)\b/i;
+      // Frame coordinates: u runs along the text, v down the lines. Rotated pages get their own frame.
+      function toView(rot, u, v, W, H) { return rot === 90 ? [v, H - u] : rot === -90 ? [W - v, u] : [u, v]; }
+      function frameRectToView(rot, r, W, H) {
+        const pts = [[r.u0, r.v0], [r.u1, r.v0], [r.u0, r.v1], [r.u1, r.v1]].map(([u, v]) => toView(rot, u, v, W, H));
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+      }
+      async function pdfParas(d, r) {
+        if (r.paras) return r.paras;
+        const lib = await ensureLib();
+        const out = []; r.pages = {};
+        let sec = "", stop = false;
+        for (let n = 1; n <= r.pdf.numPages && !stop; n++) {
+          const page = await r.pdf.getPage(n);
+          const vp = page.getViewport({ scale: 1 });
+          const W = vp.width, H = vp.height;
+          r.pages[n] = { w: W, h: H };
+          const tc = await page.getTextContent();
+          const groups = { 0: [], 90: [], "-90": [] };
+          for (const it of tc.items) {
+            if (!it.str || !it.str.trim()) continue;
+            const t = lib.Util.transform(vp.transform, it.transform);
+            const rot = Math.abs(t[1]) <= Math.abs(t[0]) ? 0 : t[1] < 0 ? 90 : -90;
+            const size = Math.hypot(t[2], t[3]) || 1;
+            const [u, v] = rot === 90 ? [H - t[5], t[4]] : rot === -90 ? [t[5], W - t[4]] : [t[4], t[5]];
+            groups[rot].push({ u, v, w: it.width || it.str.length * size * 0.5, s: size, str: it.str });
+          }
+          for (const rot of [0, 90, -90]) {
+            const items = groups[rot];
+            if (items.length < (rot ? 20 : 1)) continue;
+            const Wf = rot ? H : W, Hf = rot ? W : H;
+            const res = pageParas(items, Wf, Hf, sec);
+            sec = res.sec;
+            for (const p of res.paras) out.push({ ...p, page: n, rot, W: Wf, H: Hf, VW: W, VH: H });
+            if (res.stop) stop = true;
+          }
+        }
+        r.paras = out;
+        return out;
+      }
+      function lineText(items, size, tabular) {
+        let s = "";
+        const cu = [];
+        items.forEach((it, k) => {
+          if (k) {
+            const prev = items[k - 1], gap = it.u - (prev.u + prev.w);
+            const sep = tabular && gap > Math.max(2.5 * size, 18) ? "  |  " : (gap > size * 0.15 && !/\s$/.test(s) && !/^\s/.test(it.str) ? " " : "");
+            for (const ch of sep) { cu.push(prev.u + prev.w); s += ch; }
+          }
+          const L = it.str.length || 1;
+          for (let i = 0; i < it.str.length; i++) { cu.push(it.u + (it.w * i) / L); s += it.str[i]; }
+        });
+        cu.push(items.length ? items[items.length - 1].u + items[items.length - 1].w : 0);
+        return { s, cu };
+      }
+      function pageParas(items, W, H, sec) {
+        items.sort((a, b) => a.v - b.v || a.u - b.u);
+        const sizes = items.map((i) => i.s).sort((a, b) => a - b);
+        const body = sizes[Math.floor(sizes.length / 2)] || 9;
+        // rows by baseline
+        const rows = [];
+        for (const it of items) {
+          const row = rows.length ? rows[rows.length - 1] : null;
+          if (row && Math.abs(it.v - row.v) < Math.max(it.s, row.s) * 0.5) { row.items.push(it); row.s = Math.max(row.s, it.s); }
+          else rows.push({ v: it.v, s: it.s, items: [it] });
+        }
+        rows.forEach((r) => r.items.sort((a, b) => a.u - b.u));
+        // two columns? The right column's left edge is the most common line start right of the middle.
+        const buckets = new Map();
+        for (const r of rows) r.items.forEach((it, k) => {
+          if (!k || it.u < W * 0.4 || it.u > W * 0.65 || it.s > body * 1.3) return;
+          const prev = r.items[k - 1];
+          if (it.u - (prev.u + prev.w) < 1.5) return;
+          const b = Math.round(it.u); buckets.set(b, (buckets.get(b) || 0) + 1);
+        });
+        let best = null, bestN = 0;
+        for (const b of buckets.keys()) { let n = 0; for (let d = -2; d <= 2; d++) n += buckets.get(b + d) || 0; if (n > bestN) { bestN = n; best = b; } }
+        const lefts = rows.filter((r) => r.items[0].u < W * 0.4 && r.items[r.items.length - 1].u + r.items[r.items.length - 1].w < W * 0.56).length;
+        const split = bestN >= 8 && lefts + bestN >= 12 ? best - 2.5 : null;
+        // A full-width table on a two-column page leaves a wide gap across the gutter on several rows in a row.
+        if (split != null) {
+          rows.forEach((r) => {
+            const l = r.items.filter((it) => it.u < split), rr = r.items.filter((it) => it.u >= split);
+            r.cross = l.length && rr.length && rr[0].u - (l[l.length - 1].u + l[l.length - 1].w) > W * 0.07;
+          });
+          for (let i = 0; i < rows.length; i++) {
+            if (!rows[i].cross) continue;
+            let j = i;
+            while (j + 1 < rows.length && rows[j + 1].v - rows[j].v < rows[j].s * 3.2 && (rows[j + 1].cross || rows[j + 1].items.every((it) => it.u + it.w < split) || rows[j + 1].items.every((it) => it.u >= split))) j++;
+            const run = rows.slice(i, j + 1).filter((r) => r.cross).length;
+            if (run >= 3 && run / (j - i + 1) >= 0.5) for (let k = i; k <= j; k++) rows[k].wide = true;
+            i = j;
+          }
+        }
+        const segs = [];
+        for (const r of rows) {
+          if (r.v < H * 0.045 || r.v > H * 0.965) continue;   // running heads and page numbers
+          const spans = split != null && (r.wide || r.items.some((it) => it.u < split - 2 && it.u + it.w > split + 6));
+          const parts = split == null || spans ? [[0, r.items]] : [[0, r.items.filter((it) => it.u < split)], [1, r.items.filter((it) => it.u >= split)]];
+          for (const [col, its] of parts) {
+            if (!its.length) continue;
+            const s = Math.max(...its.map((i) => i.s));
+            let big = 0;
+            its.forEach((it, k) => { if (k && it.u - (its[k - 1].u + its[k - 1].w) > Math.max(2.5 * s, W * 0.04)) big++; });
+            const tabular = big >= 2 || (big >= 1 && /\d/.test(its.map((i) => i.str).join("")) && its.length >= 2);
+            const { s: text, cu } = lineText(its, s, tabular);
+            segs.push({ col, full: spans, v: r.v, s, u0: its[0].u, u1: its[its.length - 1].u + its[its.length - 1].w, top: r.v - s * 0.85, bottom: r.v + s * 0.28, text: text.trim() ? text : "", cu, tabular, numeric: /\d/.test(text) });
+          }
+        }
+        segs.sort((a, b) => a.col - b.col || a.v - b.v);
+        // tables: runs of tabular rows, with the "Table N" caption above them
+        const used = new Set(), paras = [];
+        for (let i = 0; i < segs.length; i++) {
+          if (!segs[i].tabular || used.has(i)) continue;
+          let j = i, tab = 1, last = i;
+          while (j + 1 < segs.length && segs[j + 1].col === segs[i].col && segs[j + 1].v - segs[j].v < segs[j].s * 3.2 && segs[j + 1].text.length < 160) {
+            j++; if (segs[j].tabular) { tab++; last = j; }
+          }
+          if (tab < 3 || tab / (last - i + 1) < 0.5) continue;
+          let a = i;
+          for (let k = i - 1; k >= Math.max(0, i - 4); k--) {
+            if (segs[k].col !== segs[i].col || segs[a].v - segs[k].v > segs[k].s * 4) break;
+            a = k;
+            if (/^(Table|TABLE|Tab\.)\s*\d+/.test(segs[k].text)) break;
+          }
+          if (!/^(Table|TABLE|Tab\.)\s*\d+/.test(segs[a].text)) a = i;
+          const lines = segs.slice(a, last + 1);
+          for (let k = a; k <= last; k++) used.add(k);
+          const capM = lines[0].text.match(/^(?:Table|TABLE|Tab\.)\s*(\d+)/);
+          paras.push(makePara("table", lines, sec, capM ? `表 ${capM[1]}` : "表"));
+        }
+        // paragraphs
+        let cur = null, stop = false;
+        const colRight = [0, 1].map((c) => Math.max(0, ...segs.filter((s) => s.col === c && !s.full).map((s) => s.u1)));
+        // Line spacing differs (double-spaced manuscripts), so the paragraph break is measured against this page's own lead.
+        const gaps = [];
+        for (let i = 1; i < segs.length; i++) { const a = segs[i - 1], b = segs[i]; if (a.col === b.col && !a.tabular && !b.tabular) { const g = b.v - a.v; if (g > a.s * 0.8 && g < a.s * 4) gaps.push(g); } }
+        gaps.sort((a, b) => a - b);
+        const lead = gaps.length ? gaps[Math.floor(gaps.length / 2)] : body * 1.2;
+        const flush = () => { if (cur && cur.length) { const p = makePara("para", cur, sec); if (p.text.length >= 25) paras.push(p); } cur = null; };
+        for (let i = 0; i < segs.length && !stop; i++) {
+          if (used.has(i)) { flush(); continue; }
+          const g = segs[i];
+          if (/^([A-Za-z] ){4,}[A-Za-z]( +([A-Za-z] )+[A-Za-z])*$/.test(g.text.trim())) {   // "A B S T R A C T"
+            const word = g.text.replace(/\s+/g, "");
+            if (/(abstract|summary)$/i.test(word)) { flush(); sec = "摘要"; continue; }
+          }
+          const plain = g.text.replace(/^(\w)(\s\w){3,}$/, (m) => m.replace(/\s/g, "")).trim();
+          if (plain.length < 70 && HEAD_RE.test(plain) && !/[.,;]\s*\w+\s+\w+.*\./.test(plain.slice(20))) {
+            flush();
+            if (/^(\d+(\.\d+)*\.?\s*)?(references|bibliography|acknowledg)/i.test(plain)) { stop = /refer|biblio/i.test(plain); if (stop) break; }
+            sec = secName(plain);
+            if (plain.length > 24) cur = [g];   // "Abstract Background: ..." keeps its text
+            continue;
+          }
+          const prev = cur && cur[cur.length - 1];
+          // a sentence that runs from the foot of the left column to the top of the right one ("In Ta-" / "ble 2 we…") stays one paragraph
+          const flows = prev && g.col !== prev.col && /[a-z,;-]$/.test(prev.text.trim()) && /^[a-z]/.test(g.text.trim());
+          const brk = !prev || (g.col !== prev.col && !flows) || (!flows && g.v - prev.v > Math.max(prev.s * 1.3, lead * 1.35)) || Math.abs(g.s - prev.s) > 1.2 || (prev.u1 < colRight[prev.col] - prev.s * 4 && /^[A-Z“"(]/.test(g.text));
+          if (brk) flush();
+          (cur = cur || []).push(g);
+        }
+        flush();
+        return { paras, sec, stop };
+      }
+      function makePara(kind, lines, sec, cap = "") {
+        let text = "";
+        for (const l of lines) {
+          const t = l.text.trim();
+          if (!text) text = t;
+          else if (kind === "table") text += `\n${t}`;
+          else if (/[A-Za-z]-$/.test(text) && /^[a-z]/.test(t)) text = text.slice(0, -1) + t;
+          else text += ` ${t}`;
+        }
+        const box = { u0: Math.min(...lines.map((l) => l.u0)), v0: Math.min(...lines.map((l) => l.top)), u1: Math.max(...lines.map((l) => l.u1)), v1: Math.max(...lines.map((l) => l.bottom)) };
+        return { kind, sec, cap, text, box, lines };
+      }
+
+      // ---------- keywords, scoring, dedupe ----------
+      const STOP = new Set("the and for with from that this what which how does each when were have been than then into across about studies study their there these those your they them more less much many".split(" "));
+      function keywords() {
+        const typed = S.kw.split(/[,，;；、\n]+/).map((k) => k.trim()).filter((k) => k.length > 1);
+        if (typed.length) return typed;
+        return [...new Set((S.q.match(/[A-Za-z][A-Za-z-]{3,}/g) || []).map((w) => w.toLowerCase()).filter((w) => !STOP.has(w)))];
+      }
+      function kwRegexes(list) {
+        return list.map((k) => {
+          const body = escRe(k).replace(/\\?\s+/g, "[\\s\\-]+");
+          return /^[A-Z]{2,6}$/.test(k) ? new RegExp(`(?<![A-Za-z])${body}s?(?![A-Za-z])`, "g") : new RegExp(`(?<![A-Za-z])${body}`, "gi");
+        });
+      }
+      // A rare keyword weighs more than one that is on every page (e.g. "TIB" in a sleep paper).
+      function kwWeights(res, allParas) {
+        const df = res.map((re) => allParas.reduce((n, p) => { re.lastIndex = 0; return n + (re.test(p.text) ? 1 : 0); }, 0));
+        const max = Math.max(1, ...df);
+        return df.map((d) => Math.min(3, 1 + Math.log2((max + 1) / (d + 1)) / 2));
+      }
+      function scoreText(text, kind, res, wts) {
+        let distinct = 0, total = 0;
+        res.forEach((re, k) => { re.lastIndex = 0; const m = text.match(re); if (m) { distinct += wts ? wts[k] : 1; total += m.length; } });
+        if (!distinct) return 0;
+        let s = distinct * 2 + Math.log2(1 + total);
+        if (/\d/.test(text)) s += 0.5;
+        if (kind === "table") s += 1.5;
+        if (/(\bp\s*[=<]\s*0?\.\d|95\s*%\s*CI|\bsignificant(ly)?\b|\bnon-?inferior|\bfailed to\b|\bsmaller improvement|\bno difference)/i.test(text)) s += 1.5;   // states a result
+        if (/\b(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+(different\s+|distinct\s+)?(studies|trials|methods|algorithms|rules|variants|ways|approaches)\b/i.test(text)) s += 1.5;
+        if ((text.match(/\b[A-Z]{2,6}s?,\s+[a-z]/g) || []).length >= 3) s *= 0.25;   // abbreviation lists
+        if (/^(keywords?|abbreviations?)\b/i.test(text)) s *= 0.2;
+        if (kind !== "table" && text.length < 70) s *= 0.5;
+        if (text.length > 2600) s *= 0.8;
+        return s;
+      }
+      const shingles = (t) => { const w = t.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean); const set = new Set(); for (let i = 0; i + 3 < w.length; i++) set.add(w.slice(i, i + 4).join(" ")); return set; };
+      const jaccard = (a, b) => { if (!a.size || !b.size) return 0; let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n); };
+      function hitBoxes(p, res) {
+        if (!p.lines) return [];
+        const out = [];
+        for (const l of p.lines) {
+          let rowHit = false;
+          for (const re of res) {
+            re.lastIndex = 0;
+            for (const m of l.text.matchAll(re)) {
+              rowHit = true;
+              if (p.kind === "table") break;
+              const a = l.cu[m.index] ?? l.u0, b = l.cu[m.index + m[0].length] ?? l.u1;
+              out.push({ u0: a - 1, u1: Math.max(b, a + 4) + 1, v0: l.top, v1: l.bottom });
+            }
+          }
+          if (rowHit && p.kind === "table") out.push({ u0: p.box.u0 - 2, u1: p.box.u1 + 2, v0: l.top - 0.5, v1: l.bottom + 0.5, row: true });
+        }
+        // merge touching boxes on the same line
+        out.sort((a, b) => a.v0 - b.v0 || a.u0 - b.u0);
+        const merged = [];
+        for (const b of out) { const m = merged[merged.length - 1]; if (m && !b.row && !m.row && Math.abs(m.v0 - b.v0) < 1 && b.u0 - m.u1 < 6) m.u1 = Math.max(m.u1, b.u1); else merged.push({ ...b }); }
+        return merged;
+      }
+      function hitRows(p, res) {
+        // which rows of a table matched, so a tall table can be cut down to them
+        const rows = p.lines ? p.lines.map((l) => l.text) : (p.rows || []);
+        return rows.map((t, k) => (res.some((re) => { re.lastIndex = 0; return re.test(t); }) ? k : -1)).filter((k) => k >= 0);
+      }
+      function toPassage(d, para, score, res) {
+        const id = hash(`${d.id}|${para.page || para.sec}|${para.n || ""}|${para.text.slice(0, 120)}`);
+        const old = S.passages[id];
+        const p = { id, doc: d.id, kind: para.kind, sec: para.sec, cap: para.cap || "", text: para.text.slice(0, 4000), score, ai: old?.ai ?? null,
+          v: old?.v || "", cite: old?.cite || "", tr: old?.tr || "" };
+        if (d.kind === "pdf") {
+          Object.assign(p, { page: para.page, rot: para.rot, W: para.W, H: para.H, VW: para.VW, VH: para.VH, box: para.box, hits: hitBoxes(para, res) });
+          if (para.kind === "table") {
+            const rows = hitRows(para, res);
+            p.rows = para.lines.map((l) => ({ v0: l.top, v1: l.bottom }));
+            p.lineTexts = para.lines.map((l) => l.text);
+            p.hitRows = rows;
+          }
+        } else {
+          p.n = para.n;
+          if (para.kind === "table") { p.rowsText = para.rows; p.capText = para.capText || ""; p.hitRows = hitRows({ rows: para.rows }, res); }
+        }
+        return p;
+      }
+      async function findPassages() {
+        if (!S.docs.length) { showToast("先放进几篇论文。"); return; }
+        const kws = keywords();
+        if (!kws.length) { showToast("问题里没有英文词。填几个原文里会出现的英文关键词，或用“AI 列关键词”。"); $("xpKw")?.focus(); return; }
+        const res = kwRegexes(kws);
+        setBusy("正在从每篇里找段落…");
+        const allSh = [];
+        const kept = Object.values(S.passages).filter((p) => p.v);
+        const keptSh = kept.map((p) => shingles(p.text));
+        S.cands = {};
+        let total = 0;
+        const byDoc = new Map();
+        for (const d of S.docs) {
+          try { setBusy(`正在读 ${d.label}…`); const r = await openDoc(d); byDoc.set(d.id, d.kind === "pdf" ? await pdfParas(d, r) : r.paras); delete d.broken; }
+          catch (e) { console.warn(e); d.broken = true; }
+        }
+        const wts = kwWeights(res, [...byDoc.values()].flat());
+        for (const d of S.docs) {
+          const paras = byDoc.get(d.id);
+          if (!paras) continue;
+          const secBoost = { 摘要: 1.5, 结果: 0.8, 结论: 0.8 };
+          const scored = paras.map((p) => ({ p, s: scoreText(p.text, p.kind, res, wts) + (secBoost[p.sec] || 0) })).filter((x) => x.s >= 2.5).sort((a, b) => b.s - a.s);
+          const list = [];
+          for (const x of scored) {
+            const sh = shingles(x.p.text);
+            if ([...allSh, ...keptSh].some((o) => jaccard(o, sh) > 0.5) && !kept.some((k) => k.doc === d.id && k.text === x.p.text.slice(0, 4000))) continue;
+            allSh.push(sh);
+            list.push(toPassage(d, x.p, x.s, res));
+            if (list.length >= 60) break;
+          }
+          total += list.length;
+          S.cands[d.id] = list.map((p) => p.id);
+          for (const p of list) S.passages[p.id] = { ...p, v: S.passages[p.id]?.v || p.v };
+        }
+        // Passages judged earlier stay, even if this search no longer finds them; the rest are replaced.
+        const fresh = new Set(Object.values(S.cands).flat());
+        for (const id of Object.keys(S.passages)) if (!S.passages[id].v && !fresh.has(id)) delete S.passages[id];
+        for (const p of kept) S.passages[p.id] = p;
+        if (aiReady()) await aiRank().catch((e) => console.warn(e));
+        S.order = [];
+        const per = {};
+        for (const d of S.docs) per[d.id] = (S.cands[d.id] || []).slice();
+        for (const p of kept) if (!S.order.includes(p.id)) S.order.push(p.id);
+        // Breadth first: each paper's best passage, then each paper's second, up to three.
+        const docsByBest = S.docs.filter((d) => per[d.id]?.length).sort((a, b) => rank(S.passages[per[b.id][0]]) - rank(S.passages[per[a.id][0]]));
+        for (let round = 0; round < 3; round++) for (const d of docsByBest) {
+          const next = per[d.id].find((id) => !S.order.includes(id));
+          if (next && rank(S.passages[next]) > (round ? 4 : 0)) S.order.push(next);
+        }
+        S.searched = true; S.showSetup = false; S.searchedKw = kws.join(", "); S.total = total;
+        focusId = S.order.find((id) => !S.passages[id].v) || S.order[0] || null;
+        setBusy(""); persist(); render();
+        scrollFocus();
+      }
+      const rank = (p) => (p ? (p.ai != null ? p.ai * 10 : 0) + p.score : -1);
+      function morePassages(docId) {
+        const ids = (S.cands[docId] || []).filter((id) => !S.order.includes(id)).slice(0, 3);
+        const lastOfDoc = S.order.map((id, k) => (S.passages[id]?.doc === docId ? k : -1)).filter((k) => k >= 0).pop();
+        S.order.splice(lastOfDoc == null ? S.order.length : lastOfDoc + 1, 0, ...ids);
+        focusId = ids[0] || focusId;
+        persist(); render(); scrollFocus();
+      }
+
+      // ---------- AI: keywords, rough ranking, checking, optional draft ----------
+      async function aiKeywords() {
+        if (!S.q.trim()) { showToast("先写问题。"); return; }
+        setBusy("AI 正在列关键词…");
+        try {
+          const out = await callAi(`Question (may be in Chinese): ${S.q}\n\nList 6–10 short English search phrases that would appear verbatim in the full text of papers that answer it (include common abbreviations, e.g. "time in bed", "TIB"). Reply with JSON only: {"keywords":["…"]}`,
+            "You help a reader search papers. Output JSON only.", null, { fast: true });
+          const kw = parseJson(out)?.keywords;
+          if (Array.isArray(kw) && kw.length) { S.kw = kw.join(", "); persist(); render(); }
+          else showToast("AI 没给出关键词，自己填几个也行。");
+        } catch (e) { showToast(`AI 没连上：${String(e.message || e).slice(0, 60)}`); }
+        setBusy("");
+      }
+      async function aiRank() {
+        const pool = [];
+        for (const d of S.docs) for (const id of (S.cands[d.id] || []).slice(0, 8)) pool.push(S.passages[id]);
+        if (pool.length < 2) return;
+        setBusy("AI 正在粗排段落（只排序，不写结论）…");
+        const out = await callAi(`Question: ${S.q}\n\nRate how directly each passage answers the question: 3 = answers it (numbers, rules, results), 2 = partly, 1 = background or definition, 0 = unrelated (e.g. same words, different meaning). Reply with JSON only: {"scores":{"id":n}}\n\n${pool.map((p) => `[${p.id}] (${docOf(p.doc)?.label}${p.page ? ` p.${p.page}` : ""}${p.kind === "table" ? ", table" : ""})\n${p.text.slice(0, 700)}`).join("\n\n")}`,
+          "You rank passages for a reader. You never answer the question yourself. Output JSON only.", null, { fast: true });
+        const scores = parseJson(out)?.scores || {};
+        for (const p of pool) if (typeof scores[p.id] === "number") p.ai = scores[p.id];
+        for (const d of S.docs) if (S.cands[d.id]) S.cands[d.id].sort((a, b) => rank(S.passages[b]) - rank(S.passages[a]));
+      }
+      const sentences = (text) => {
+        const out = []; let start = 0;
+        const re = /(?:[。！？!?；;]+|\n+|\.(?=\s|$))(?:\s*\[[A-Za-z]{1,3}\d{0,4}[a-z]?\])*/g;   // a citation right after the full stop belongs to that sentence
+        let m;
+        while ((m = re.exec(text))) { out.push({ a: start, b: m.index + m[0].length }); start = m.index + m[0].length; }
+        if (start < text.length) out.push({ a: start, b: text.length });
+        return out.map((r) => ({ ...r, t: text.slice(r.a, r.b) })).filter((r) => r.t.replace(/\[[^\]]+\]/g, "").trim().length > 1);
+      };
+      const CITE_RE = /\[([A-Za-z]{1,3}\d{0,4}[a-z]?)\]/g;
+      const citeMap = () => { const m = {}; for (const p of Object.values(S.passages)) if (p.cite && p.v) m[p.cite] = p; return m; };
+      function localCheck() {
+        const items = [], cm = citeMap();
+        const claim = S.claim.trim();
+        if (!claim) return items;
+        sentences(S.claim).forEach((s, si) => {
+          const cites = [...s.t.matchAll(CITE_RE)].map((m) => m[1]);
+          const bare = s.t.replace(CITE_RE, "").trim();
+          if (!cites.length && (/\d/.test(bare) || bare.length >= 12)) items.push({ si, kind: "nosrc", msg: "这一句还没有出处。" });
+          for (const c of cites) if (!cm[c]) items.push({ si, kind: "badcite", msg: `找不到出处 [${c}]：先在左边把那一段标成支持或相反。` });
+          const src = cites.map((c) => cm[c]).filter(Boolean);
+          if (src.length) {
+            const pool = src.map((p) => [p.text, p.capText, ...(p.rowsText || [])].join(" ")).join(" ").replace(/(\d),(\d{3})/g, "$1$2");
+            for (const n of bare.match(/\d+(?:\.\d+)?/g) || []) {
+              if (!new RegExp(`(?<![\\d.])${escRe(n)}(?![\\d])`).test(pool)) items.push({ si, kind: "num", msg: `数字 ${n} 在 ${cites.map((c) => `[${c}]`).join("")} 的原文里没找到。` });
+            }
+          }
+        });
+        return items;
+      }
+      function unreadDocs() { return S.docs.filter((d) => covState(d) === "n"); }
+      async function runCheck(useAi) {
+        const items = localCheck();
+        let conflicts = [], aiDone = false, aiErr = "";
+        if (useAi && aiReady() && S.claim.trim()) {
+          const judged = Object.values(S.passages).filter((p) => p.v === "s" || p.v === "x");
+          if (judged.length) {
+            try {
+              setBusy("AI 正在核对结论和原文…");
+              const sents = sentences(S.claim);
+              const out = await callAi(`Question: ${S.q}\n\nThe reader's claim, sentence by sentence (citations in [ ] point to the passages below):\n${sents.map((s, i) => `${i + 1}. ${s.t.trim()}`).join("\n")}\n\nPassages the reader judged (S = supports, X = contradicts):\n${judged.map((p) => `[${p.cite}] ${p.v.toUpperCase()} · ${docOf(p.doc)?.label}${p.page ? ` p.${p.page}` : ""}${p.kind === "table" ? " (table)" : ""}\n${p.text.slice(0, 1500)}`).join("\n\n")}\n\nTasks:\n(a) For each sentence whose content is not supported by, or contradicts, the passages it cites (or any passage above), report it.\n(b) Report pairs of passages that state different things about the same point (e.g. two different "standard" rules).\nWrite "problem" and "what" as one short sentence in Chinese. "quote" is an exact quote from the passage, at most 25 words. Do not rewrite the claim and do not suggest wording.\nReply with JSON only: {"issues":[{"s":1,"cite":"K3","problem":"…","quote":"…"}],"conflicts":[{"a":"F","b":"K3","what":"…"}]}`,
+                "You check a reader's claim against the source passages. You never write or rewrite the claim. Output JSON only.");
+              const data = parseJson(out) || {};
+              for (const it of data.issues || []) if (it && it.s) items.push({ si: it.s - 1, kind: "ai", msg: it.problem || "", quote: it.quote || "", cite: it.cite || "" });
+              conflicts = (data.conflicts || []).filter((c) => c && c.a && c.b && c.what);
+              aiDone = true;
+            } catch (e) { aiErr = String(e.message || e).slice(0, 80); }
+            setBusy("");
+          }
+        }
+        S.checks = { at: Date.now(), items, aiDone, aiErr, claim: S.claim };
+        S.conflicts = conflicts;
+        persist(); renderClaim(); if (conflicts.length) renderStream();
+        return S.checks;
+      }
+      async function draftAnswer() {
+        const box = $("xpDraft");
+        box.classList.remove("hidden");
+        if (!aiReady()) { box.innerHTML = `<div class="t">${T("AI 草答")}</div>${esc(T("要先在设置里填 AI key。草答只供对照，不会写进你的结论。"))}`; return; }
+        const pool = shown().filter((p) => p.v !== "n").slice(0, 14);
+        if (!pool.length) { box.innerHTML = `<div class="t">AI 草答</div>${esc("先找段落。")}`; return; }
+        const key = hash(S.q + pool.map((p) => p.id).join());
+        if (S.draft?.key === key) { box.innerHTML = `<div class="t">AI 草答 · 只供对照</div>${esc(S.draft.text)}`; return; }
+        box.innerHTML = `<div class="t">AI 草答</div>${esc("正在起草…")}`;
+        try {
+          const out = await callAi(`Question: ${S.q}\n\nUsing only these passages, write a 2–4 sentence draft answer in ${lang().en}. Mark each statement with its source label in [ ]. Say where the passages disagree.\n\n${pool.map((p) => `[${p.cite || docOf(p.doc)?.tag}] ${docOf(p.doc)?.label}${p.page ? ` p.${p.page}` : ""}\n${p.text.slice(0, 1200)}`).join("\n\n")}`,
+            "You draft a short answer for comparison only. The reader writes their own claim.");
+          S.draft = { key, text: out.trim() }; persist();
+          box.innerHTML = `<div class="t">AI 草答 · 只供对照</div>${esc(S.draft.text)}`;
+        } catch (e) { box.innerHTML = `<div class="t">AI 草答</div>${esc(`没连上：${String(e.message || e).slice(0, 60)}`)}`; }
+      }
+
+      // ---------- judging ----------
+      function setVerdict(id, v) {
+        const p = S.passages[id]; if (!p) return;
+        p.v = p.v === v ? "" : v;
+        if ((p.v === "s" || p.v === "x") && !p.cite) {
+          const d = docOf(p.doc);
+          const base = `${d.tag}${p.page || ""}`;
+          const taken = new Set(Object.values(S.passages).map((x) => x.cite).filter(Boolean));
+          let c = base, k = 1;
+          while (taken.has(c)) c = base + "bcdefghij"[k++ - 1];
+          p.cite = c;
+        }
+        if (S.checks) S.checks.stale = true;
+        persist();
+        const list = shown(), at = list.findIndex((x) => x.id === id);
+        if (p.v && at >= 0) focusId = (list.slice(at + 1).find((x) => !x.v) || list[at + 1] || p).id;
+        render(); scrollFocus();
+      }
+      function togglePick(id) {
+        const i = S.picks.indexOf(id);
+        if (i >= 0) S.picks.splice(i, 1);
+        else { if (S.picks.length >= 3) S.picks.shift(); S.picks.push(id); }
+        persist(); renderTop(); renderStream();
+      }
+      function covState(d) {
+        if (d.irr) return "x";
+        const mine = Object.values(S.passages).filter((p) => p.doc === d.id && S.order.includes(p.id));
+        if (mine.some((p) => p.v === "s" || p.v === "x")) return "y";
+        if (mine.length && mine.every((p) => p.v === "n")) return "x";
+        return "n";
+      }
+      async function translate(id) {
+        const p = S.passages[id]; if (!p || p.tr) return;
+        p.tr = "…"; renderStream();
+        let src = p.text;
+        if (p.kind === "table") {
+          const rows = p.rowsText || p.text.split("\n");
+          src = [p.capText || rows[0], ...(p.hitRows || []).map((k) => rows[k])].filter(Boolean).join("\n");
+        }
+        const out = await machineTranslate(src);
+        p.tr = out.main || out.text || "翻译服务连不上。";
+        persist(); renderStream();
+      }
+
+      // ---------- page bitmaps and crops ----------
+      const bitmaps = new Map();
+      async function pageBitmap(docId, n, scale) {
+        const key = `${docId}:${n}:${scale}`;
+        if (bitmaps.has(key)) { const b = bitmaps.get(key); bitmaps.delete(key); bitmaps.set(key, b); return b; }
+        const p = (async () => {
+          const r = await openDoc(docOf(docId));
+          const page = await r.pdf.getPage(n);
+          const vp = page.getViewport({ scale });
+          const c = document.createElement("canvas");
+          c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+          await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+          return c;
+        })();
+        bitmaps.set(key, p);
+        while (bitmaps.size > 14) bitmaps.delete(bitmaps.keys().next().value);
+        return p;
+      }
+      function cropRect(p) {
+        const pad = 6, vpad = 2.5;
+        let R = { u0: p.box.u0 - pad, v0: p.box.v0 - vpad, u1: p.box.u1 + pad, v1: p.box.v1 + vpad };
+        // A tall table is cut to the matching rows and a little around them; the caption stays.
+        const keepRows = [...(p.hitRows || []), ...claimRows(p)];
+        if (p.kind === "table" && p.rows?.length > 16 && keepRows.length) {
+          const a = Math.max(0, Math.min(...keepRows) - 3), b = Math.min(p.rows.length - 1, Math.max(...keepRows) + 3);
+          R = { ...R, v0: Math.max(R.v0, p.rows[a].v0 - pad), v1: Math.min(R.v1, p.rows[b].v1 + pad) };
+          p.cut = a > 1 || b < p.rows.length - 1;
+        }
+        return { u0: Math.max(0, R.u0), v0: Math.max(0, R.v0), u1: Math.min(p.W, R.u1), v1: Math.min(p.H, R.v1) };
+      }
+      async function drawCrop(p, box) {
+        const R = cropRect(p);
+        const cssW = Math.max(320, box.clientWidth || 700);
+        const dpr = Math.max(2, window.devicePixelRatio || 1);
+        const scale = Math.min(6, Math.max(1.5, Math.round(((cssW * dpr) / (R.u1 - R.u0)) * 2) / 2));
+        const bmp = await pageBitmap(p.doc, p.page, scale);
+        const c = document.createElement("canvas");
+        c.width = Math.round((R.u1 - R.u0) * scale); c.height = Math.round((R.v1 - R.v0) * scale);
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        if (p.rot === 90) ctx.setTransform(0, 1, -1, 0, (p.VH - R.u0) * scale, -R.v0 * scale);
+        else if (p.rot === -90) ctx.setTransform(0, -1, 1, 0, -R.u0 * scale, (p.VW - R.v0) * scale);
+        else ctx.setTransform(1, 0, 0, 1, -R.u0 * scale, -R.v0 * scale);
+        ctx.drawImage(bmp, 0, 0);
+        c.setAttribute("role", "img");
+        c.setAttribute("aria-label", `${docOf(p.doc)?.label} p.${p.page} 原文截图`);
+        const inner = el("div", "xp-crop-in");   // marks are placed in % of the image, so they live with it, not with the (possibly folded) frame
+        inner.append(c);
+        box.replaceChildren(inner);
+        box.classList.remove("wait");
+        const Rw = R.u1 - R.u0, Rh = R.v1 - R.v0;
+        box.style.maxWidth = `${Math.round(Rw * 1.75)}px`;   // about 15px body text, however narrow the column
+        // a whole-page table pushes every other paper off screen: show the top, fold the rest
+        const shownH = Math.min(box.clientWidth || 700, Rw * 1.75) * (Rh / Rw);
+        if (shownH > 480 && !openFull.has(p.id)) {
+          box.classList.add("clip");
+          const more = el("button", "xp-crop-more", T("整张表"));
+          more.dataset.t = "full";
+          box.append(more);
+        }
+        const cr = new Set(claimRows(p));
+        if (cr.size) {
+          p.rows.forEach((r, k) => {
+            if (!cr.has(k) || r.v1 < R.v0 || r.v0 > R.v1) return;
+            const b = el("span", "xp-box claimrow");
+            b.title = "结论里写的数字在这一行";
+            b.style.cssText = `left:0.5%;width:99%;top:${((r.v0 - 1.5 - R.v0) / Rh) * 100}%;height:${((r.v1 - r.v0 + 3) / Rh) * 100}%`;
+            inner.append(b);
+          });
+        }
+        for (const h of p.hits || []) {
+          if (h.v1 < R.v0 || h.v0 > R.v1) continue;
+          const b = el("span", `xp-box${h.row ? " rowbox" : ""}`);
+          b.style.cssText = `left:${((h.u0 - R.u0) / Rw) * 100}%;width:${((h.u1 - h.u0) / Rw) * 100}%;top:${((h.v0 - R.v0) / Rh) * 100}%;height:${((h.v1 - h.v0) / Rh) * 100}%`;
+          inner.append(b);
+        }
+      }
+      const cropObserver = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) {
+          cropObserver.unobserve(e.target);
+          const p = S.passages[e.target.dataset.pid];
+          if (p) drawCrop(p, e.target).catch((err) => { console.warn(err); e.target.textContent = "原页没渲染出来。"; });
+        }
+      }, { root: stream, rootMargin: "600px 0px" });
+
+      // ---------- rendering ----------
+      function setBusy(text) { busy = text; const b = $("xpBusy"); if (b) b.textContent = text; else if (text) renderStream(); }
+      function render() { renderTop(); if (S.view === "table") renderTable(); else renderStream(); renderClaim(); renderCompare(); }
+      function renderTop() {
+        if ($("xpQ") !== document.activeElement) $("xpQ").value = S.q;
+        $("xpViewStream").setAttribute("aria-pressed", String(S.view !== "table"));
+        $("xpViewTable").setAttribute("aria-pressed", String(S.view === "table"));
+        stream.classList.toggle("hidden", S.view === "table");
+        tableBox.classList.toggle("hidden", S.view !== "table");
+        const b = $("xpCompare");
+        const n = S.picks.filter((id) => S.passages[id]).length;
+        b.disabled = n < 1;
+        b.textContent = T(n ? `并排看 · ${n}` : "并排看");
+        b.classList.toggle("is-on", !cmpBox.classList.contains("hidden"));
+        const seen = S.docs.filter((d) => covState(d) !== "n").length;
+        $("xpProg").textContent = S.docs.length ? T(`已看 ${seen} / ${S.docs.length} 篇`) : "";
+      }
+      function setupHtml() {
+        const lib = library();
+        const docsHtml = S.docs.map((d) => `<div class="xp-doc"><span class="tag">${esc(d.tag)}</span><span class="name"><button data-rename="${d.id}" title="改简称（出处里用）">${esc(d.label)}</button><small>${esc(d.title || d.name)}</small></span><span class="kind${d.kind === "web" || d.broken ? " warn" : ""}">${d.broken ? "读不出" : d.kind === "pdf" ? "PDF" : esc(T("无页码 · 网页全文"))}</span><button data-remove="${d.id}" aria-label="拿掉 ${esc(d.label)}">✕</button></div>`).join("");
+        const qCjkOnly = S.q && !/[A-Za-z]{3,}/.test(S.q);
+        return `<div class="xp-setup">
+          <h3>${S.docs.length ? esc(`${S.docs.length} 篇资料`) : "一个问题，几篇论文"}</h3>${S.docs.length ? "" : `<p class="xp-hint">放进 PDF，Noesis 每篇挑两三段最可能回答问题的原文；判断和结论都由你来。</p><button class="xp-try" id="xpTry"><b>${esc(T("先试一组"))}</b><span>${esc(T("3 篇公开论文：多头注意力，头越多越好吗？"))}</span></button>`}
+          <div class="xp-docs">${docsHtml}</div>
+          <div class="xp-add"><label for="xpFiles">${esc(T("导入 PDF 或网页全文"))}</label>${lib.length ? `<button id="xpFromLib">${esc(T("从论文列表选"))}</button>` : ""}<input id="xpLink" placeholder="或贴 PDF 链接，回车" aria-label="PDF 链接" style="flex:1;min-width:180px;font-size:12.5px"></div>
+          <div id="xpLibPick"></div>
+          ${S.docs.some((d) => d.kind === "web") ? `<p class="xp-hint">只有网页文字的出处只能到“第几段”，导入 PDF 才能点回原页。</p>` : ""}
+          <span class="xp-h">${esc(T("关键词"))}</span>
+          <div class="xp-kw"><input id="xpKw" value="${esc(S.kw)}" placeholder="英文原文里会出现的词，用逗号隔开，如 time in bed, sleep window" aria-label="关键词">${aiReady() ? `<button id="xpKwAi">${esc(T("AI 列关键词"))}</button>` : ""}</div>
+          <div class="xp-go"><button class="xp-exp" id="xpGo"${S.docs.length ? "" : " disabled"}>${esc(T("找段落"))}</button><span>${!S.docs.length ? "先放进至少一篇论文。" : qCjkOnly && !S.kw.trim() ? "问题是中文的：填几个英文关键词再找。" : S.searched ? "已经判断过的段落会留着。" : ""}</span>
+          ${S.searched ? `<button id="xpNewQ" class="xp-more" style="margin-left:auto">${esc(T("新问题"))}</button>` : ""}</div>
+        </div>`;
+      }
+      function cardHtml(p) {
+        const d = docOf(p.doc) || { label: "?", tag: "?" };
+        const loc = d.kind === "pdf" ? `p.${p.page}${p.kind === "table" ? ` · ${p.cap || "表"}${p.cut ? "（截取命中的几行）" : ""}` : p.sec ? ` · ${p.sec}` : ""}` : `${p.kind === "table" ? p.cap || "表" : p.sec || "正文"}${p.n && p.kind !== "table" ? ` · 第 ${p.n} 段` : ""}`;
+        const acts = [["s", "支持", "S"], ["x", "相反", "X"], ["n", "无关", "␣"]].map(([v, label, key]) => `<button class="xp-act" data-v="${v}" aria-pressed="${p.v === v}" title="${esc(T(label))} · 快捷键 ${key === "␣" ? "空格" : key}">${esc(T(label))}<kbd>${key}</kbd></button>`).join("");
+        const conflicts = (S.conflicts || []).filter((c) => c.a === p.cite || c.b === p.cite || (!/\d/.test(c.a) && c.a === d.tag) || (!/\d/.test(c.b) && c.b === d.tag));
+        const flags = conflicts.map((c) => { const other = c.a === p.cite || c.a === d.tag ? c.b : c.a; const od = citeMap()[other] ? docOf(citeMap()[other].doc)?.label : (S.docs.find((x) => x.tag === other)?.label || other); return `<div class="xp-flag">⚑ 和 ${esc(od)} 不一样：${esc(c.what)}</div>`; }).join("");
+        let body = "", moreBtn = "";
+        if (d.kind === "pdf" && p.box && p.kind === "table") { body = `<div class="xp-crop wait" data-pid="${p.id}" title="看原页"></div>`; if (openFull.has(p.id)) moreBtn = `<button data-t="full">${esc(T("收起表格"))}</button>`; }
+        else if (p.kind === "table") {
+          const rows = p.rowsText || [];
+          const hits = new Set(p.hitRows || []);
+          const keep = rows.length > 14 && hits.size ? rows.map((r, k) => ([...hits].some((h) => Math.abs(h - k) <= 2) ? k : -1)).filter((k) => k >= 0) : rows.map((_, k) => k);
+          const cells = (r) => r.split(/\s+\|\s*|\s*\|\s+/).map((c) => `<td>${esc(c.trim())}</td>`).join("");
+          body = `<div class="xp-quote xp-tq">${p.capText ? `<div class="cap">${esc(p.capText)}</div>` : ""}<table>${keep.map((k) => `<tr${hits.has(k) ? ' class="hit"' : ""}>${cells(rows[k])}</tr>`).join("")}</table></div>`;
+        } else {
+          const ex = openFull.has(p.id) ? null : excerpt(p.text);
+          body = `<div class="xp-quote">${ex ? ex.html : markText(p.text)}</div>`;
+          if (ex) moreBtn = `<button data-t="full">${esc(T("全段"))}</button>`;
+          else if (openFull.has(p.id)) moreBtn = `<button data-t="full">${esc(T("收起"))}</button>`;
+        }
+        const tr = p.tr ? `<div class="xp-tr${p.tr === "…" ? " wait" : ""}">${p.tr === "…" ? "正在翻译…" : esc(p.tr)}</div>` : "";
+        return `<article class="xp-card${p.v === "n" ? " is-n" : ""}${p.id === focusId ? " is-focus" : ""}" data-id="${p.id}" tabindex="-1">
+          <div class="xp-meta"><input type="checkbox" class="xp-pick" aria-label="勾选并排看" title="勾两三段，点上面的“并排看”对照原页" ${S.picks.includes(p.id) ? "checked" : ""}><span class="src">${esc(d.label)}</span><span class="loc">${esc(loc)}</span>${d.kind === "web" ? `<span class="xp-nopage">${esc(T("无页码 · 网页全文"))}</span>` : ""}${p.cite && p.v && p.v !== "n" ? `<span class="xp-cite">${esc(p.cite)}</span>` : ""}<span class="xp-acts">${acts}</span></div>
+          ${body}${tr}${flags}
+          <div class="xp-tools">${p.tr ? "" : `<button data-t="tr">${esc(T("译"))}</button>`}${moreBtn}<button data-t="page">${esc(T("看原页"))}</button></div>
+        </article>`;
+      }
+      const openFull = new Set();
+      // long paragraphs: keep the sentences that hit, plus one either side; the rest folds behind "全段"
+      function excerpt(text) {
+        if (!text || text.length < 520) return null;
+        const ss = text.split(/(?<=[.!?。！？])\s+(?=[A-Z(“"\[])/).reduce((a, x) => {
+          // "et al. 2018", "e.g. sleep", "p. 6", "Fig. 2" are not sentence ends
+          if (a.length && /(?:\bal|\be\.g|\bi\.e|\bpp?|\bFigs?|\bvs|\bcf|\bNo|\bca|\bapprox|\bEq)\.$/.test(a[a.length - 1])) a[a.length - 1] += " " + x; else a.push(x);
+          return a;
+        }, []).map((x) => x.trim()).filter(Boolean);
+        if (ss.length < 4) return null;
+        const res = kwRegexes(keywords());
+        const hit = ss.map((x) => res.some((re) => { re.lastIndex = 0; return re.test(x); }));
+        const keep = new Set();
+        hit.forEach((h, i) => { if (h) [i - 1, i, i + 1].forEach((k) => k >= 0 && k < ss.length && keep.add(k)); });
+        if (!keep.size) [0, 1, 2].forEach((k) => keep.add(k));
+        if (keep.size >= ss.length - 1) return null;
+        let html = "", prev = -1;
+        [...keep].sort((a, b) => a - b).forEach((k) => { if (k !== prev + 1) html += '<span class="xp-gap">…</span> '; html += markText(ss[k]) + " "; prev = k; });
+        if (prev < ss.length - 1) html += '<span class="xp-gap">…</span>';
+        return { html };
+      }
+      function markText(text) {
+        const res = kwRegexes(keywords());
+        const ranges = [];
+        for (const re of res) { re.lastIndex = 0; for (const m of text.matchAll(re)) ranges.push([m.index, m.index + m[0].length]); }
+        ranges.sort((a, b) => a[0] - b[0]);
+        let out = "", at = 0;
+        for (const [a, b] of ranges) { if (a < at) continue; out += esc(text.slice(at, a)) + `<mark>${esc(text.slice(a, b))}</mark>`; at = b; }
+        return out + esc(text.slice(at));
+      }
+      function renderStream() {
+        if (S.view === "table") return;
+        const top = stream.scrollTop;
+        let html = "";
+        if (S.showSetup || !S.searched) html += setupHtml();
+        else html += `<div class="xp-sum"><span><b>${S.docs.length} 篇</b> · ${esc(S.searchedKw || "")}</span><button id="xpEditSetup">${esc(T("资料和关键词"))}</button></div>`;
+        if (busy) html += `<div class="xp-busy" id="xpBusy" role="status">${esc(busy)}</div>`;
+        const list = shown();
+        if (S.searched) {
+          const live = list.filter((p) => !docOf(p.doc)?.irr);
+          html += live.map(cardHtml).join("");
+          const irr = S.docs.filter((d) => covState(d) === "x" && !Object.values(S.passages).some((p) => p.doc === d.id && S.order.includes(p.id)) || d.irr);
+          if (irr.length) html += `<div class="xp-mini"><span class="src">${irr.map((d) => esc(d.label)).join(" · ")}</span><span>看过，和这个问题无关</span>${irr.map((d) => `<button data-unirr="${d.id}">撤回 ${esc(d.tag)}</button>`).join("")}</div>`;
+          const none = S.docs.filter((d) => !d.irr && !(S.cands[d.id] || []).length && !list.some((p) => p.doc === d.id));
+          for (const d of none) html += `<div class="xp-mini"><span class="src">${esc(d.label)}</span><span>${d.broken ? "这份读不出文字" : "按现在的关键词没找到段落"}</span><button data-irr="${d.id}">看过，无关</button><button data-setup>换关键词</button></div>`;
+          const more = S.docs.map((d) => [d, (S.cands[d.id] || []).filter((id) => !S.order.includes(id)).length]).filter(([d, n]) => n && !d.irr);
+          if (more.length) html += `<div class="xp-mini"><span>还有候选：</span>${more.map(([d, n]) => `<button data-more="${d.id}">${esc(d.label)} ${n} 段</button>`).join("")}</div>`;
+          if (!list.length && !none.length) html += `<div class="xp-empty"><b>没找到段落</b>换几个原文里会出现的词再找。</div>`;
+        }
+        stream.innerHTML = html;
+        stream.scrollTop = top;
+        stream.querySelectorAll(".xp-crop[data-pid]").forEach((c) => cropObserver.observe(c));
+      }
+      function renderTable() {
+        const cm = citeMap();
+        const head = `<tr><th>文献</th>${S.cols.map((c, i) => `<th><input data-col="${i}" value="${esc(c)}" aria-label="栏名"></th>`).join("")}<th>出处</th><th class="addcol"><button id="xpAddCol" aria-label="加一栏" title="加一栏">＋</button></th></tr>`;
+        const rows = S.docs.map((d) => {
+          const st = covState(d);
+          const cites = Object.values(cm).filter((p) => p.doc === d.id);
+          return `<tr><td class="doc"><i class="${st}"></i>${esc(d.label)}</td>${S.cols.map((c, i) => `<td><textarea rows="1" data-cell="${d.id}" data-ci="${i}" placeholder="${cites.length ? "" : "自己填"}" aria-label="${esc(d.label)} · ${esc(c)}">${esc(S.cells[d.id]?.[i] || "")}</textarea>${cites.length && !(S.cells[d.id]?.[i] || "").trim() ? `<div class="xp-bring">${cites.map((p) => `<button data-bring="${p.id}" data-bd="${d.id}" data-bi="${i}" title="把这段判过的原文带进来，再改成自己的话">↳ ${esc(p.cite)}</button>`).join("")}</div>` : ""}</td>`).join("")}<td>${cites.length ? `<div class="chips">${cites.map((p) => `<button data-goto="${p.id}" title="${esc(p.v === "s" ? "支持" : "相反")}">${esc(p.cite)}</button>`).join("")}</div>` : `<span class="none">${st === "x" ? "无关" : "—"}</span>`}</td><td></td></tr>`;
+        }).join("");
+        tableBox.innerHTML = S.docs.length ? `<table class="xp-grid">${head}${rows}</table>` : `<div class="xp-empty"><b>还没有资料</b>回到段落流放进论文。</div>`;
+      }
+      function claimHtml() {
+        const text = S.claim;
+        if (!text.trim()) return null;
+        const cm = citeMap();
+        const bad = new Set((S.checks && !S.checks.stale && S.checks.claim === S.claim ? S.checks.items : []).filter((i) => i.si != null).map((i) => i.si));
+        const fmt = (t) => esc(t).replace(/\[([A-Za-z]{1,3}\d{0,4}[a-z]?)\]/g, (m, c) => `<span class="xp-fn${cm[c] ? "" : " bad"}">${c}</span>`);
+        const sents = sentences(text);
+        let out = "", at = 0;
+        sents.forEach((s, si) => {
+          out += fmt(text.slice(at, s.a));
+          const body = s.t.replace(/(\s*(\[[^\]]+\]\s*)*[。！？!?；;.]*\s*)$/, "");
+          const tail = s.t.slice(body.length);
+          out += bad.has(si) ? `<s>${fmt(body)}</s>${fmt(tail)}` : fmt(s.t);
+          at = s.b;
+        });
+        return out + fmt(text.slice(at));
+      }
+      function renderClaim() {
+        const ct = $("xpCtext");
+        const html = claimHtml();
+        ct.classList.toggle("placeholder", !html);
+        ct.innerHTML = html || esc(T("用自己的话写。左边每标一段支持或相反，就能把它挂成这一句的出处。"));
+        // checks
+        const ck = S.checks && S.checks.claim === S.claim ? S.checks : null;
+        let h = "";
+        if (ck) {
+          const sents = sentences(S.claim);
+          const groups = { ai: "和原文对不上", num: "数字对不上", nosrc: "还没有出处", badcite: "出处不在" };
+          for (const it of ck.items) {
+            const s = sents[it.si]?.t.replace(CITE_RE, "").trim().slice(0, 40);
+            h += `<div class="xp-chk"><div class="t">${esc(groups[it.kind] || "要看一下")}</div>${s ? `<q>${esc(s)}</q><br>` : ""}${esc(it.msg)}${it.quote ? `<br>原文：<q>${esc(it.quote)}</q>` : ""}</div>`;
+          }
+          for (const c of S.conflicts || []) h += `<div class="xp-chk"><div class="t">两篇说法不一致</div>[${esc(c.a)}] 和 [${esc(c.b)}]：${esc(c.what)}</div>`;
+          const unread = unreadDocs();
+          if (unread.length) h += `<div class="xp-chk info"><div class="t">还没判断</div>${esc(unread.map((d) => d.label).join("、"))}</div>`;
+          if (!ck.items.length && !(S.conflicts || []).length) h = `<div class="xp-chk ok"><div class="t">${ck.aiDone || aiReady() ? "核过了" : "数字和出处核过了"}</div>${ck.aiDone ? "每一句都对得上原文。" : ck.aiErr ? `数字和出处都对得上；AI 核对没连上（${esc(ck.aiErr)}）。` : aiReady() ? "数字和出处都对得上。" : "只核了数字和出处：都对得上。每句话的意思和原文是否一致还没核，要填 AI key，或者自己对着卡片再看一遍。"}</div>` + h;
+        }
+        $("xpChecks").innerHTML = h;
+        // coverage
+        $("xpCovH").textContent = T(`${S.docs.length} 篇的覆盖`);
+        const states = S.docs.map(covState);
+        $("xpCovN").textContent = S.docs.length ? `${states.filter((s) => s !== "n").length} / ${S.docs.length}` : "";
+        $("xpCov").innerHTML = S.docs.map((d, i) => `<button class="xp-cell ${states[i]}" data-cov="${d.id}" title="${esc(d.label)}"><b>${esc(d.tag)}</b>${esc(T({ y: "已判断", x: "无关", n: "未判断" }[states[i]]))}</button>`).join("");
+        // sources to hang on the claim
+        const judged = Object.values(S.passages).filter((p) => (p.v === "s" || p.v === "x") && p.cite);
+        $("xpSrcs").innerHTML = judged.length ? judged.map((p) => { const d = docOf(p.doc); return `<button data-cite="${esc(p.cite)}" title="插入 [${esc(p.cite)}]"><b>${esc(p.cite)}</b>${esc(d?.label || "")}${p.page ? ` p.${p.page}` : ""}${p.kind === "table" ? ` ${esc(p.cap || "表")}` : d?.kind === "web" ? ` ${esc(p.sec || "")}` : ""}${p.v === "x" ? " · 相反" : ""}</button>`; }).join("") : `<span class="hint">标成支持或相反的段落会出现在这里，点一下挂到结论上。</span>`;
+        $("xpDraftOn").checked = localStorage.getItem(XP_DRAFT_KEY) === "1";
+        if (!$("xpDraftOn").checked) $("xpDraft").classList.add("hidden");
+      }
+
+      // ---------- side by side ----------
+      let cmpAnchors = [], syncing = false;
+      function openCompare(ids) {
+        ids = ids.filter((id) => S.passages[id]).slice(0, 3);
+        if (!ids.length) return;
+        cmpBox.dataset.ids = ids.join(",");
+        cmpBox.classList.remove("hidden");
+        renderCompare(); renderTop();
+      }
+      function closeCompare() { cmpBox.classList.add("hidden"); cmpBox.dataset.ids = ""; renderTop(); }
+      function renderCompare() {
+        if (cmpBox.classList.contains("hidden")) return;
+        const ids = (cmpBox.dataset.ids || "").split(",").filter((id) => S.passages[id]);
+        if (!ids.length) { closeCompare(); return; }
+        cmpBox.innerHTML = `<div class="xp-cmp-h"><b>并排看</b><span>${esc(S.q.slice(0, 40))}</span><label><input type="checkbox" id="xpSync" checked> 滚动同步</label><button id="xpCmpClose" class="xp-more">Esc 收起</button></div><div class="xp-cmp-cols">${ids.map((id) => { const p = S.passages[id], d = docOf(p.doc); return `<section class="xp-cmp-col" data-id="${id}"><header><b>${esc(d.label)}</b>${p.page ? `p.${p.page}` : esc(p.sec || "")}${p.cite ? ` · ${esc(p.cite)}` : ""}</header><div class="xp-cmp-scroll"></div></section>`; }).join("")}</div>`;
+        cmpAnchors = [];
+        cmpBox.querySelectorAll(".xp-cmp-col").forEach(async (col, k) => {
+          const p = S.passages[col.dataset.id], d = docOf(p.doc), sc = col.querySelector(".xp-cmp-scroll");
+          sc.addEventListener("scroll", () => syncScroll(k));
+          if (d.kind === "pdf") {
+            const wrap = el("div", "xp-cmp-page"); sc.append(wrap);
+            const cssW = Math.max(240, sc.clientWidth - 20);
+            const scale = Math.min(5, Math.max(1.2, Math.round(((cssW * Math.max(2, devicePixelRatio || 1)) / p.VW) * 2) / 2));
+            const bmp = await pageBitmap(p.doc, p.page, scale);
+            const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; c.getContext("2d").drawImage(bmp, 0, 0);
+            wrap.append(c);
+            // Only the passage's own column, with a little room around it, so the next column stays readable.
+            const v = frameRectToView(p.rot, { u0: p.box.u0 - 4, v0: p.box.v0 - 3, u1: p.box.u1 + 4, v1: p.box.v1 + 3 }, p.VW, p.VH);
+            const band = el("div", "xp-band");
+            band.style.top = `${(Math.max(0, v.y0) / p.VH) * 100}%`; band.style.height = `${((Math.min(p.VH, v.y1) - Math.max(0, v.y0)) / p.VH) * 100}%`;
+            band.style.left = `${(Math.max(0, v.x0) / p.VW) * 100}%`; band.style.right = "auto"; band.style.width = `${((Math.min(p.VW, v.x1) - Math.max(0, v.x0)) / p.VW) * 100}%`;
+            wrap.append(band);
+            requestAnimationFrame(() => { sc.scrollTop = Math.max(0, wrap.offsetTop + band.offsetTop - 40); cmpAnchors[k] = sc.scrollTop; });
+          } else {
+            const paras = (await openDoc(d)).paras;
+            const box = el("div", "xp-cmp-text"); let sec = "";
+            for (const q of paras) {
+              if (q.sec !== sec) { sec = q.sec; box.append(el("h5", "", sec)); }
+              const para = el("p", (q.sec === p.sec && q.n === p.n) ? "here" : "", q.kind === "table" ? `${q.capText || ""}\n${(q.rows || []).join("\n")}` : q.text);
+              if (q.kind === "table") para.style.whiteSpace = "pre-wrap";
+              box.append(para);
+            }
+            sc.append(box);
+            requestAnimationFrame(() => { const here = box.querySelector(".here"); sc.scrollTop = Math.max(0, (here?.offsetTop || 0) - 40); cmpAnchors[k] = sc.scrollTop; });
+          }
+        });
+      }
+      function syncScroll(k) {
+        if (syncing || !$("xpSync")?.checked || cmpAnchors[k] == null) return;
+        const cols = [...cmpBox.querySelectorAll(".xp-cmp-scroll")];
+        const delta = cols[k].scrollTop - cmpAnchors[k];
+        syncing = true;
+        cols.forEach((c, j) => { if (j !== k && cmpAnchors[j] != null) c.scrollTop = cmpAnchors[j] + delta; });
+        requestAnimationFrame(() => { syncing = false; });
+      }
+
+      // ---------- export ----------
+      function claimMarkdown(check) {
+        const cm = citeMap();
+        const used = [...new Set([...S.claim.matchAll(CITE_RE)].map((m) => m[1]).filter((c) => cm[c]))];
+        const where = (p) => { const d = docOf(p.doc); return `${d.label}${p.page ? `, p.${p.page}` : "（无页码，网页全文）"}${p.kind === "table" ? ` · ${p.cap || "表"}` : p.sec ? ` · ${p.sec}${p.n && !p.page ? ` 第 ${p.n} 段` : ""}` : ""}`; };
+        const cut = (t, n) => { t = t.replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const s = t.slice(0, n); const at = Math.max(s.lastIndexOf(". "), s.lastIndexOf("。")); return (at > n * 0.6 ? s.slice(0, at + 1) : s.replace(/\s+\S*$/, "")) + " …"; };
+        // A table is quoted by its caption; the rows behind the claim are on the cropped page.
+        // a table is quoted by its title plus the rows the claim's numbers sit in, so the footnote alone shows "36" and "35"
+        const tableQuote = (p) => {
+          const head = p.capText || p.text.split("\n").slice(0, 2).join(" ");
+          const rows = claimRows(p).map((k) => (p.lineTexts || [])[k]).filter((t) => t && !/\(\s*\/?\s*\d+\s*\)/.test(t)).map(cleanRow);
+          return rows.length ? `${head} … ${rows.join("；")}` : head;
+        };
+        const quote = (p, n = 400) => cut(p.kind === "table" ? tableQuote(p) : p.text, n);
+        const states = S.docs.map((d) => [d, covState(d)]);
+        const list = (st) => states.filter(([, s]) => s === st).map(([d]) => d.label).join("、") || "无";
+        const judged = shown().filter((p) => p.v);
+        const day = new Date().toISOString().slice(0, 10);
+        let md = `---\ntype: noesis-claim\nquestion: "${S.q.replace(/"/g, "'")}"\ndate: ${day}\nsources:\n${S.docs.map((d) => `  - "${d.label.replace(/"/g, "'")}"`).join("\n")}\n---\n\n# ${S.q || "跨篇结论"}\n\n## 我的结论\n\n${S.claim.trim().replace(CITE_RE, (m, c) => (cm[c] ? `[^${c}]` : m))}\n\n`;
+        if (used.length) md += `## 出处\n\n${used.map((c) => `[^${c}]: ${where(cm[c])}${cm[c].v === "x" ? "（相反）" : ""}。原文：“${quote(cm[c])}”`).join("\n")}\n\n`;
+        if (judged.length) md += `## 段落判断\n\n| 文献 | 位置 | 判断 | 原文 |\n|---|---|---|---|\n${judged.map((p) => `| ${docOf(p.doc).label} | ${where(p).split(docOf(p.doc).label).pop().replace(/^,\s*/, "")} | ${{ s: "支持", x: "相反", n: "无关" }[p.v]} | ${quote(p, 160).replace(/\|/g, "\\|")} |`).join("\n")}\n\n`;
+        md += `## 覆盖\n\n- 已判断：${list("y")}\n- 看过，无关：${list("x")}\n- 未判断：${list("n")}\n\n`;
+        md += `## 导出前核对\n\n`;
+        if (check && (check.items.length || (S.conflicts || []).length)) {
+          const sents = sentences(S.claim);
+          md += check.items.map((it) => `- 「${(sents[it.si]?.t || "").replace(CITE_RE, "").trim().slice(0, 50)}」${it.msg}${it.quote ? ` 原文：“${it.quote}”` : ""}`).join("\n");
+          md += (S.conflicts || []).map((c) => `\n- 两篇说法不一致：[${c.a}] 和 [${c.b}]，${c.what}`).join("");
+          md += "\n\n（导出时仍未改）\n";
+        } else md += `- ${check?.aiDone ? "每一句都对得上原文（AI 核对）" : "数字和出处都对得上（句意没有经过 AI 核对）"}，${day}\n`;
+        return md;
+      }
+      const mdName = () => `跨篇 · ${(S.q || "结论").replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60)}`;
+      async function exportGate() {
+        const gate = $("xpGate");
+        if (!S.claim.trim()) { showToast("先写结论，再导出。"); openEditor(); return; }
+        gate.classList.remove("hidden");
+        gate.innerHTML = `<div class="t">导出前核对</div><span role="status">${aiReady() ? "正在核对每一句和原文…" : "正在核对数字和出处…"}</span>`;
+        $("xpExport").disabled = true;
+        const ck = await runCheck(true);
+        $("xpExport").disabled = false;
+        const issues = ck.items.length + (S.conflicts || []).length;
+        gate.innerHTML = issues
+          ? `<div class="t">导出前核对：${issues} 处要看</div><p style="margin:0;color:var(--xp-ink2)">上面标出了对不上的地方。改完再导出，或者照现在导出（核对结果会一起写进结论卡）。</p><div class="row"><button class="primary" data-gate="fix">${esc(T("回去改"))}</button><button data-gate="anyway">${esc(T("仍然导出"))}</button></div>`
+          : exportButtons(ck.aiDone ? "核过了，可以导出。" : "数字和出处对得上，可以导出。句意没核。");
+      }
+      const exportButtons = (lead) => `<div class="t">${esc(lead)}</div><div class="row"><button class="primary" data-gate="obsidian">${esc(T("存到 Obsidian"))}</button><button data-gate="copy">${esc(T("复制 Markdown"))}</button><button data-gate="download">${esc(T("下载 .md"))}</button><button data-gate="close">取消</button></div>`;
+      function doExport(kind) {
+        const md = claimMarkdown(S.checks);
+        if (kind === "copy") copyText(md, "结论卡已复制。");
+        else if (kind === "download") {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = `${mdName()}.md`; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        } else if (kind === "obsidian") {
+          const vault = localStorage.getItem(VAULT_KEY) || "";
+          const folder = (localStorage.getItem(FOLDER_KEY) || "Noesis").replace(/^\/+|\/+$/g, "");
+          const params = new URLSearchParams();
+          if (vault) params.set("vault", vault);
+          params.set("file", `${folder ? `${folder}/` : ""}${mdName()}`);
+          params.set("content", md); params.set("overwrite", "true");
+          copyText(md, "结论卡已复制，正在打开 Obsidian…");
+          location.href = `obsidian://new?${params.toString().replace(/\+/g, "%20")}`;
+        }
+        $("xpGate").classList.add("hidden");
+      }
+
+      // ---------- claim editing ----------
+      function openEditor() {
+        const t = $("xpCedit");
+        $("xpCtext").classList.add("hidden"); t.classList.remove("hidden");
+        t.value = S.claim; t.focus();
+        t.setSelectionRange(t.value.length, t.value.length);
+      }
+      function closeEditor() {
+        const t = $("xpCedit");
+        if (t.classList.contains("hidden")) return;
+        S.claim = t.value; persist();
+        t.classList.add("hidden"); $("xpCtext").classList.remove("hidden");
+        if (S.checks && S.checks.claim !== S.claim) { S.checks = { ...localCheckResult() }; $("xpGate").classList.add("hidden"); }
+        renderClaim();
+        if (S.view !== "table") renderStream();   // table crops frame the rows holding the claim's numbers
+      }
+      // numbers the claim states next to [cite], so the crop can frame the rows that hold them (36 and 35, not every row mentioning TIB)
+      function claimRows(p) {
+        const nums = p.kind === "table" && p.rows && p.lineTexts ? claimNumbers(p.cite) : [];   // passages saved before 12-07 have no per-row text; guessing rows would frame the wrong ones
+        if (!nums.length) return [];
+        const texts = p.lineTexts;
+        return p.rows.map((_, k) => (nums.some((n) => new RegExp(`(^|[^\\d.–\\-A-Za-z])${n.replace(".", "\\.")}(?![\\d.]|\\s*%)`).test(texts[k] || "")) ? k : -1)).filter((k) => k >= 0);
+      }
+      // PDF table lines carry bullet glyphs (often control characters) and the "|" we put between cells
+      const cleanRow = (t) => t.replace(/[\u0000-\u001f\u2022\u25cf\u25aa]/g, " ").replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " ").replace(/^[\s·]+|[\s·]+$/g, "").trim();
+      function claimNumbers(cite) {
+        if (!cite || !S.claim) return [];
+        const out = new Set();
+        for (const sn of sentences(S.claim)) {
+          if (!sn.t.includes(`[${cite}]`)) continue;
+          for (const m of sn.t.replace(CITE_RE, " ").matchAll(/\d+(?:\.\d+)?/g)) out.add(m[0]);
+        }
+        return [...out];
+      }
+      const localCheckResult = () => ({ at: Date.now(), items: localCheck(), aiDone: false, aiErr: "", claim: S.claim });
+      function insertCite(c) {
+        const t = $("xpCedit");
+        if (t.classList.contains("hidden")) { openEditor(); }
+        const a = t.selectionStart ?? t.value.length, b = t.selectionEnd ?? a;
+        const token = `[${c}]`;
+        t.setRangeText(token, a, b, "end");
+        S.claim = t.value; persist();
+        t.focus();
+      }
+
+      // ---------- open / close ----------
+      function openXp() {
+        if (!S) load();
+        retag();
+        xp.hidden = false; document.body.classList.add("xp-on");
+        $("xpGate").classList.add("hidden");
+        hidePops(); closeLibrary?.();
+        render();
+        if (!S.q) $("xpQ").focus();
+        if (localStorage.getItem(XP_DRAFT_KEY) === "1") draftAnswer();
+      }
+      function closeXp() { closeEditor(); xp.hidden = true; document.body.classList.remove("xp-on"); writeJson(XP_KEY, S); }
+      window.noesisCross = { open: openXp, close: closeXp };
+      if (new URLSearchParams(location.search).has("xpdebug")) window.__xpdbg = { rt, pdfParas, docOf, claimMarkdown, S: () => S };   // for automated checks
+      function scrollFocus() {
+        const c = stream.querySelector(`.xp-card[data-id="${focusId}"]`);
+        if (c) c.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+      function moveFocus(step) {
+        const list = shown().filter((p) => !docOf(p.doc)?.irr);
+        if (!list.length) return;
+        const at = list.findIndex((p) => p.id === focusId);
+        focusId = list[Math.max(0, Math.min(list.length - 1, at < 0 ? 0 : at + step))].id;
+        stream.querySelectorAll(".xp-card").forEach((c) => c.classList.toggle("is-focus", c.dataset.id === focusId));
+        scrollFocus();
+      }
+
+      // ---------- events ----------
+      const XP_LOOK_KEY = "noesis.reader.v10.crossLook";
+      function applyXpLook() { const on = localStorage.getItem(XP_LOOK_KEY) === "slip"; xp.classList.toggle("xp-sig", on); $("xpLook").setAttribute("aria-pressed", String(on)); }
+      $("xpLook").addEventListener("click", () => { try { localStorage.setItem(XP_LOOK_KEY, xp.classList.contains("xp-sig") ? "plain" : "slip"); } catch {} applyXpLook(); });
+      applyXpLook();
+      $("xpBack").addEventListener("click", closeXp);
+      $("xpQ").addEventListener("input", () => { S.q = $("xpQ").value; persist(); });
+      $("xpViewStream").addEventListener("click", () => { S.view = "stream"; persist(); render(); });
+      $("xpViewTable").addEventListener("click", () => { S.view = "table"; persist(); render(); });
+      $("xpCompare").addEventListener("click", () => (cmpBox.classList.contains("hidden") ? openCompare(S.picks) : closeCompare()));
+      $("xpSources").addEventListener("click", () => { S.view = "stream"; S.showSetup = !S.showSetup || !S.searched; persist(); render(); stream.scrollTop = 0; });
+      $("xpFiles").addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; });
+      $("xpExport").addEventListener("click", exportGate);
+      $("xpDraftOn").addEventListener("change", (e) => { localStorage.setItem(XP_DRAFT_KEY, e.target.checked ? "1" : "0"); e.target.checked ? draftAnswer() : $("xpDraft").classList.add("hidden"); });
+      $("xpCtext").addEventListener("click", openEditor);
+      $("xpCtext").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEditor(); } });
+      $("xpCedit").addEventListener("input", () => { S.claim = $("xpCedit").value; persist(); });
+      $("xpCedit").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("xpCedit")) closeEditor(); }, 120));
+      $("xpSrcs").addEventListener("mousedown", (e) => { if (e.target.closest("[data-cite]")) e.preventDefault(); });
+      $("xpSrcs").addEventListener("click", (e) => { const b = e.target.closest("[data-cite]"); if (b) insertCite(b.dataset.cite); });
+      $("xpCov").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cov]"); if (!b) return;
+        S.view = "stream"; render();
+        const first = shown().find((p) => p.doc === b.dataset.cov);
+        if (first) { focusId = first.id; moveFocus(0); }
+        else stream.querySelector(".xp-mini")?.scrollIntoView({ block: "nearest" });
+      });
+      $("xpGate").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-gate]"); if (!b) return;
+        const g = b.dataset.gate;
+        if (g === "fix") { $("xpGate").classList.add("hidden"); openEditor(); }
+        else if (g === "anyway") $("xpGate").innerHTML = exportButtons("照现在导出，核对结果会写进结论卡。");
+        else if (g === "close") $("xpGate").classList.add("hidden");
+        else doExport(g);
+      });
+      stream.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t.closest("#xpTry")) { trySample(); return; }
+        if (t.closest("#xpGo")) { S.kw = $("xpKw")?.value || S.kw; findPassages(); return; }
+        if (t.closest("#xpKwAi")) { aiKeywords(); return; }
+        if (t.closest("#xpEditSetup") || t.closest("[data-setup]")) { S.showSetup = true; persist(); renderStream(); stream.scrollTop = 0; $("xpKw")?.focus(); return; }
+        if (t.closest("#xpNewQ")) {
+          if (!confirm("开始一个新问题？资料留着，段落判断、结论和表格清空。")) return;
+          $("xpGate").classList.add("hidden");
+          Object.assign(S, { q: "", passages: {}, order: [], cands: {}, claim: "", cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, picks: [], draft: null });
+          S.docs.forEach((d) => { delete d.irr; });
+          persist(); render(); $("xpQ").focus(); return;
+        }
+        if (t.closest("#xpFromLib")) {
+          const box = $("xpLibPick");
+          box.innerHTML = box.innerHTML ? "" : `<div class="xp-docs" style="margin-top:8px">${library().slice(0, 40).map((p) => `<div class="xp-doc"><span class="tag">＋</span><span class="name"><button data-lib="${esc(p.id)}">${esc(p.title || p.meta || p.id)}</button></span><span class="kind">${p.source === "upload" ? "已上传" : "链接"}</span><span></span></div>`).join("")}</div>`;
+          return;
+        }
+        const lib = t.closest("[data-lib]"); if (lib) { const p = library().find((x) => x.id === lib.dataset.lib); if (p) addFromLibrary(p); return; }
+        const ren = t.closest("[data-rename]");
+        if (ren) { const d = docOf(ren.dataset.rename); const v = prompt("这篇的简称，出处里用（如 Kyle 2015）", d.label); if (v && v.trim()) { d.label = v.trim(); retag(); persist(); render(); } return; }
+        const rm = t.closest("[data-remove]"); if (rm) { removeDoc(rm.dataset.remove); return; }
+        const more = t.closest("[data-more]"); if (more) { morePassages(more.dataset.more); return; }
+        const irr = t.closest("[data-irr]"); if (irr) { docOf(irr.dataset.irr).irr = true; persist(); render(); return; }
+        const unirr = t.closest("[data-unirr]"); if (unirr) { const d = docOf(unirr.dataset.unirr); delete d.irr; for (const p of shown()) if (p.doc === d.id && p.v === "n") p.v = ""; persist(); render(); return; }
+        const card = t.closest(".xp-card"); if (!card) return;
+        const id = card.dataset.id;
+        if (t.classList.contains("xp-pick")) { togglePick(id); return; }
+        const act = t.closest(".xp-act"); if (act) { focusId = id; setVerdict(id, act.dataset.v); return; }
+        const tool = t.closest("[data-t]");
+        if (tool?.dataset.t === "tr") { translate(id); return; }
+        if (tool?.dataset.t === "full") { openFull.has(id) ? openFull.delete(id) : openFull.add(id); renderStream(); return; }
+        if (tool?.dataset.t === "page" || t.closest(".xp-crop")) { openCompare([id]); return; }
+        if (focusId !== id) { focusId = id; stream.querySelectorAll(".xp-card").forEach((c) => c.classList.toggle("is-focus", c.dataset.id === focusId)); }
+      });
+      stream.addEventListener("input", (e) => { if (e.target.id === "xpKw") { S.kw = e.target.value; persist(); } });
+      stream.addEventListener("keydown", (e) => {
+        if (e.target.id === "xpLink" && e.key === "Enter" && e.target.value.trim()) { addLink(e.target.value.trim()); e.target.value = ""; }
+        if (e.target.id === "xpKw" && e.key === "Enter") { S.kw = e.target.value; findPassages(); }
+      });
+      tableBox.addEventListener("input", (e) => {
+        const t = e.target;
+        if (t.dataset.cell) { (S.cells[t.dataset.cell] = S.cells[t.dataset.cell] || {})[t.dataset.ci] = t.value; persist(); }
+      });
+      tableBox.addEventListener("change", (e) => {
+        const t = e.target;
+        if (t.dataset.col != null) { const v = t.value.trim(); if (v) S.cols[+t.dataset.col] = v; else { S.cols.splice(+t.dataset.col, 1); for (const k of Object.keys(S.cells)) { const row = S.cells[k]; const next = {}; Object.keys(row).forEach((i) => { if (+i < +t.dataset.col) next[i] = row[i]; else if (+i > +t.dataset.col) next[+i - 1] = row[i]; }); S.cells[k] = next; } renderTable(); } persist(); }
+      });
+      tableBox.addEventListener("click", (e) => {
+        if (e.target.closest("#xpAddCol")) { S.cols.push(`第 ${S.cols.length + 1} 栏`); persist(); renderTable(); tableBox.querySelector(`[data-col="${S.cols.length - 1}"]`)?.select(); return; }
+        const g = e.target.closest("[data-goto]"); if (g) { S.view = "stream"; focusId = g.dataset.goto; persist(); render(); scrollFocus(); return; }
+        const b = e.target.closest("[data-bring]");
+        if (b) {
+          const p = S.passages[b.dataset.bring]; if (!p) return;
+          (S.cells[b.dataset.bd] = S.cells[b.dataset.bd] || {})[b.dataset.bi] = `${evidenceText(p)} [${p.cite}]`;
+          persist(); renderTable();
+          const ta = tableBox.querySelector(`[data-cell="${b.dataset.bd}"][data-ci="${b.dataset.bi}"]`);
+          if (ta) { ta.focus(); ta.setSelectionRange(0, ta.value.lastIndexOf(" [")); }
+        }
+      });
+      // the shortest piece of the judged passage that still carries the hit: matched table rows, or the first sentence with a keyword
+      function evidenceText(p) {
+        if (p.kind === "table") {
+          const all = p.rowsText || p.lineTexts || [];
+          const cands = [...new Set([...claimRows(p), ...(p.hitRows || [])])];
+          const body = cands.filter((k) => !/\(\s*\/?\s*\d+\s*\)/.test(all[k] || ""));   // skip the header that carries the denominator, "(/85)"
+          const pick = (body.length ? body : cands).slice(0, 2);
+          const rows = pick.map((k) => all[k]).filter(Boolean).map(cleanRow);
+          return `${p.cap || "表"}：${rows.join("；") || (p.capText || "").slice(0, 80)}`;
+        }
+        const res = kwRegexes(keywords());
+        const ss = (p.text || "").split(/(?<=[.!?。！？])\s+(?=[A-Z(“"\[])/);
+        const hit = ss.find((x) => res.some((re) => { re.lastIndex = 0; return re.test(x); })) || ss[0] || "";
+        return hit.length > 220 ? `${hit.slice(0, 217).replace(/\s+\S*$/, "")}…` : hit.trim();
+      }
+      cmpBox.addEventListener("click", (e) => { if (e.target.closest("#xpCmpClose")) closeCompare(); });
+      // dropping files anywhere on the view
+      let dragDepth = 0;
+      xp.addEventListener("dragenter", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { dragDepth++; xp.classList.add("is-drag"); e.preventDefault(); } });
+      xp.addEventListener("dragover", (e) => { if (xp.classList.contains("is-drag")) e.preventDefault(); });
+      xp.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; xp.classList.remove("is-drag"); } });
+      xp.addEventListener("drop", (e) => { e.preventDefault(); e.stopPropagation(); dragDepth = 0; xp.classList.remove("is-drag"); addFiles([...(e.dataTransfer?.files || [])]); });
+      // Keys go to this view while it is open, not to the single-paper reader underneath.
+      document.addEventListener("keydown", (e) => {
+        if (xp.hidden) return;
+        const typingNow = e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+        if (e.key === "Escape") {
+          e.stopImmediatePropagation();
+          if (typingNow && e.target.id === "xpCedit") { e.target.blur(); return; }
+          if (!$("xpGate").classList.contains("hidden")) { $("xpGate").classList.add("hidden"); return; }
+          if (!cmpBox.classList.contains("hidden")) { closeCompare(); return; }
+          if (typingNow) e.target.blur();
+          return;   // leaving the view takes the back button: a second Esc used to throw the reader out
+        }
+        e.stopImmediatePropagation();
+        if (typingNow || e.metaKey || e.ctrlKey || e.altKey || S.view === "table") return;
+        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const act = { s: () => focusId && setVerdict(focusId, "s"), x: () => focusId && setVerdict(focusId, "x"), " ": () => focusId && setVerdict(focusId, "n"),
+          ArrowDown: () => moveFocus(1), j: () => moveFocus(1), ArrowUp: () => moveFocus(-1), k: () => moveFocus(-1),
+          c: () => focusId && togglePick(focusId), t: () => focusId && translate(focusId), v: () => (S.picks.length ? openCompare(S.picks) : focusId && openCompare([focusId])), e: () => openEditor() }[k];
+        if (act) { e.preventDefault(); act(); }
+      }, true);
+
+      // entry points
+      $("xpOpenBtn")?.addEventListener("click", openXp);
+      $("startCross")?.addEventListener("click", openXp);
+      if (new URLSearchParams(location.search).get("cross") === "1") openXp();
+    })();
   </script>
 </body>
 </html>
