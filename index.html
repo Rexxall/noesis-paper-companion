@@ -7783,8 +7783,9 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           if (typingNow) e.target.blur();
           return;   // leaving the view takes the back button: a second Esc used to throw the reader out
         }
+        if (typingNow) return;   // the view's own fields handle their keys (Enter on a pasted link or on keywords); the reader ignores typing anyway
         e.stopImmediatePropagation();
-        if (typingNow || e.metaKey || e.ctrlKey || e.altKey || S.view === "table") return;
+        if (e.metaKey || e.ctrlKey || e.altKey || S.view === "table") return;
         const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         const act = { s: () => focusId && setVerdict(focusId, "s"), x: () => focusId && setVerdict(focusId, "x"), " ": () => focusId && setVerdict(focusId, "n"),
           ArrowDown: () => moveFocus(1), j: () => moveFocus(1), ArrowUp: () => moveFocus(-1), k: () => moveFocus(-1),
