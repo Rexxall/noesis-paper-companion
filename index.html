@@ -6545,7 +6545,9 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
 
       // ---------- sources ----------
       function guessLabel(fileName, text) {
-        const base = fileName.replace(/\.[a-z0-9]+$/i, "");
+        const base = fileName.replace(/\.pdf$/i, "");
+        const ax = base.match(/^(\d{4}\.\d{4,5})(v\d+)?$/);   // a link like arxiv.org/pdf/1706.03762 has only the id to go on
+        if (ax) return `arXiv ${ax[1]}`;
         const m = base.match(/^([A-Za-zÀ-ÿ]+)[_\- ]?((?:19|20)\d\d)?/);
         let sur = m ? m[1] : base.slice(0, 18);
         sur = sur.charAt(0).toUpperCase() + sur.slice(1).toLowerCase();
@@ -6560,7 +6562,8 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       function retag() {
         const used = new Set();
         for (const d of S.docs) {
-          const letters = (d.label || "X").normalize("NFD").replace(/[^A-Za-z]/g, "") || "X";
+          const ax = (d.label || "").match(/^arXiv (\d{4}\.\d+)/);
+          const letters = ax ? "ARXIV" : (d.label || "X").normalize("NFD").replace(/[^A-Za-z]/g, "") || "X";
           let tag = letters[0].toUpperCase(), k = 1;
           while (used.has(tag) && k < letters.length) tag = letters[0].toUpperCase() + letters[k++].toUpperCase();
           while (used.has(tag)) tag += "X";
