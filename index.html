@@ -1078,6 +1078,8 @@
     .xp-exp:disabled { opacity:.45; cursor:default; transform:none; }
     .xp-r { font:italic 600 18px/1 Georgia,serif; color:var(--xp-mute); }
     .xp-sig .xp-r { font:italic 400 21px/1 var(--sig-sign); }
+    /* Rex mark: 1em square takes the old R.'s font-size; one colour here, the look already carries the red pen */
+    .rx { display:block; width:1em; height:1em; fill:currentColor; }
     .xp-gate { margin-top:12px; border-radius:10px; padding:12px 14px; background:var(--xp-card); box-shadow:var(--xp-sh); border:var(--xp-card-border); font-size:13px; line-height:1.6; }
     .xp-gate .t { font-weight:600; margin-bottom:4px; }
     .xp-gate ul { margin:4px 0 8px; padding-left:18px; color:var(--xp-ink2); }
@@ -1189,7 +1191,7 @@
         <div class="ask-line"><input id="qLine" aria-label="这次想弄明白什么" placeholder="这次想弄明白什么？可以不写" autocomplete="off"></div>
         <div class="echo-line" id="echo" hidden></div>
         <div id="pages"></div>
-        <div class="sig-r" aria-hidden="true"><span>R.</span></div>
+        <div class="sig-r" aria-hidden="true"><span><svg class="rx" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M97.4 81.5C92.2 98.2 73.6 107.3 55.9 101.8C38.1 96.4 27.9 78.3 33.1 61.6C38.2 44.9 56.8 35.8 74.6 41.3C92.4 46.8 102.6 64.8 97.4 81.5Z"/><path d="M56.8 147.1C96.2 173.3 149.5 176.3 193.7 161.6C200.6 159.3 212.3 155.2 218.2 151.2C223.2 147.7 230.1 149 233.6 154.1C237 159.1 235.8 166.1 230.7 169.5C227.1 172 223.8 175.1 220.3 177.6C212.2 183.4 203.6 188.5 194.6 192.8C144.5 216.7 78.1 217.4 30.9 185.9C20.1 178.7 17.2 164.3 24.4 153.5C31.5 142.8 46 139.9 56.8 147.1Z"/><path d="M231.3 74.6C231.3 90.3 218.6 103 203 103C187.4 103 174.7 90.3 174.7 74.6C174.7 59 187.4 46.3 203 46.3C218.6 46.3 231.3 59 231.3 74.6Z"/></svg></span></div>
         <nav class="pager" aria-label="翻页与缩放">
           <button id="prevPage" aria-label="上一页">‹</button>
           <span id="pageCounter">未加载</span>
@@ -1507,7 +1509,7 @@
         <div class="xp-foot">
           <label class="xp-sw" title="时间紧时打开：AI 先给一版草答，只供对照，不进你的结论"><input type="checkbox" id="xpDraftOn" role="switch"><span class="tog"></span>先看 AI 草答</label>
           <button class="xp-exp" id="xpExport">导出结论卡</button>
-          <span class="xp-r" aria-hidden="true">R.</span>
+          <span class="xp-r" aria-hidden="true"><svg class="rx" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M97.4 81.5C92.2 98.2 73.6 107.3 55.9 101.8C38.1 96.4 27.9 78.3 33.1 61.6C38.2 44.9 56.8 35.8 74.6 41.3C92.4 46.8 102.6 64.8 97.4 81.5Z"/><path d="M56.8 147.1C96.2 173.3 149.5 176.3 193.7 161.6C200.6 159.3 212.3 155.2 218.2 151.2C223.2 147.7 230.1 149 233.6 154.1C237 159.1 235.8 166.1 230.7 169.5C227.1 172 223.8 175.1 220.3 177.6C212.2 183.4 203.6 188.5 194.6 192.8C144.5 216.7 78.1 217.4 30.9 185.9C20.1 178.7 17.2 164.3 24.4 153.5C31.5 142.8 46 139.9 56.8 147.1Z"/><path d="M231.3 74.6C231.3 90.3 218.6 103 203 103C187.4 103 174.7 90.3 174.7 74.6C174.7 59 187.4 46.3 203 46.3C218.6 46.3 231.3 59 231.3 74.6Z"/></svg></span>
         </div>
       </aside>
     </div>
