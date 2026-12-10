@@ -824,6 +824,11 @@
     .ins-src { display:block; width:100%; text-align:left; font-size:12px; color:var(--ink2); padding:5px 8px; border-radius:8px; background:var(--field); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .ins-src b { font-weight:600; color:var(--ink); }
     .ins-src:hover { background:var(--hover); }
+    .ins-src i.st { font-style:normal; font-size:11px; margin-right:6px; color:var(--mute); }
+    .ins-src i.st.con { color:#b02e00; }
+    .ins-more p.ins-claim b { font-weight:600; color:var(--ink); margin-right:2px; }
+    .ins-row.mirror .t { color:var(--ink2); }
+    @media (prefers-color-scheme: dark) { .ins-src i.st.con { color:#f0a35e; } }
     .ins-more .acts { display:flex; gap:10px; margin-top:6px; }
     .ins-more .acts button { font-size:12px; color:var(--mute); }
     .ins-more .acts button:hover { color:var(--ink); }
@@ -963,6 +968,23 @@
     .xp-tq tr.hit td:first-child { box-shadow:inset 3px 0 0 color-mix(in srgb, var(--xp-cov-y) 80%, transparent); padding-left:8px; color:var(--xp-ink); }
     .xp-quote.table { font:12.5px/1.6 var(--xp-mono); white-space:pre-wrap; }
     .xp-tr { margin-top:8px; font-size:13.5px; color:var(--xp-ink2); line-height:1.6; }
+    .xp-plain { margin-top:10px; padding:10px 12px; border-radius:calc(var(--xp-r) - 4px); background:var(--xp-field); font-size:13.5px; line-height:1.65; color:var(--xp-ink); white-space:pre-line; }
+    .xp-plain.wait { color:var(--xp-ink2); }
+    .xp-plain-tag { display:block; font:var(--xp-label); letter-spacing:var(--xp-track); text-transform:uppercase; color:var(--xp-ink2); margin-bottom:2px; }
+    .xp-plain .rel { margin-top:6px; font-size:12.5px; color:var(--xp-ink2); }
+    .xp-tools kbd { font:500 10.5px/1 var(--xp-mono); color:inherit; opacity:.75; margin-left:5px; border:0; background:none; padding:0; box-shadow:none; }
+    .xp-mine { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 14px; border-radius:var(--xp-r); border:1px dashed var(--xp-line2); font-size:12.5px; }
+    .xp-mine > button { display:inline-flex; align-items:baseline; gap:6px; max-width:100%; min-width:0; padding:4px 9px; border-radius:8px; background:var(--xp-field); color:var(--xp-ink); text-align:left; }
+    .xp-mine > button[aria-expanded="true"] { box-shadow:inset 0 0 0 1px var(--xp-line2); }
+    .xp-mine > button > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .xp-mine > button i, .xp-mine-more i.st { font-style:normal; font-size:11px; color:var(--xp-ink2); flex:none; }
+    .xp-mine > button small { color:var(--xp-ink2); font-size:11.5px; flex:none; white-space:nowrap; }
+    .xp-mine-more { flex-basis:100%; display:flex; flex-direction:column; gap:4px; padding-top:4px; color:var(--xp-ink2); line-height:1.55; }
+    .xp-mine-more p { margin:0; }
+    .xp-mine-more button { text-align:left; padding:4px 0; color:var(--xp-ink2); }
+    .xp-mine-more button b { color:var(--xp-link); font-weight:600; margin-right:4px; }
+    .xp-mine-more i.st { margin-right:6px; }
+    .xp-mine-more i.st.con, .xp-mine > button i.k-limit { color:var(--xp-warn); }
     .xp-tr.wait { color:var(--xp-mute); }
     .xp-flag { margin-top:8px; font-size:12.5px; color:var(--xp-warn); line-height:1.5; }
     .xp-flag + .xp-flag { margin-top:2px; }
@@ -970,7 +992,7 @@
     .xp-tools button { color:var(--xp-mute); padding:5px 6px; margin:-5px -6px; }
     .xp-tools button:hover { color:var(--xp-ink); }
     .xp-card.is-n { padding:9px 16px; background:var(--xp-field); box-shadow:none; border-color:transparent; }
-    .xp-card.is-n .xp-crop, .xp-card.is-n .xp-quote, .xp-card.is-n .xp-tr, .xp-card.is-n .xp-tools, .xp-card.is-n .xp-flag { display:none; }
+    .xp-card.is-n .xp-crop, .xp-card.is-n .xp-quote, .xp-card.is-n .xp-tr, .xp-card.is-n .xp-plain, .xp-card.is-n .xp-tools, .xp-card.is-n .xp-flag { display:none; }
     .xp-card.is-n .xp-meta { color:var(--xp-ink2); }
     .xp-card.is-n .xp-meta .src { color:var(--xp-ink2); }
     .xp-card.is-n.is-focus { box-shadow:var(--xp-sh-focus); }
@@ -1393,10 +1415,12 @@
     <input id="vaultInput" placeholder="比如 我的笔记库">
     <label for="folderInput">存到库里的文件夹</label>
     <input id="folderInput" placeholder="Noesis">
+    <label class="inline-check"><input type="checkbox" id="ithacaInput"> 存成笔记时带 Ithaca-Inbox 收件字段（intake_vault 等）</label>
     <div class="row"><button class="btn dark" id="saveSettings">完成</button></div>
     <label>备份 / 换设备</label>
     <div class="row" style="margin-top:0"><button class="btn" id="exportAll">导出全部数据</button><button class="btn" id="importAllBtn">导入备份</button></div>
-    <p class="quiet" style="margin:6px 0 0">包含论文列表、批注、术语、复述和设置；不含 API key 和上传的 PDF。</p>
+    <p class="quiet" style="margin:6px 0 0">包含论文列表、批注、术语、复述、理解、本机使用记录和设置；不含 API key 和上传的 PDF。导入旧版的使用记录（JSON）也用“导入备份”，会按论文合并，不覆盖。</p>
+    <p class="quiet" id="usageLine" style="margin:4px 0 0"></p>
     <div class="row"><button class="link" id="keysBtn">快捷键（?）</button></div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
   </div>
@@ -1538,6 +1562,35 @@
     const AI_ORDER = ["anthropic", "deepseek", "openai", "custom"];
     const CLAUDE_MODEL_KEY = "noesis.reader.v5.model.anthropic";
     const FOLDER_KEY = "noesis.reader.v4.folder";
+    // A small usage log, kept only in this browser: how a paper was actually read (opens, W, done, saved,
+    // ratings), so the next round can be judged by use. Same key and shape as the 11-18 personal build,
+    // so an existing log carries on. Nothing here leaves the device except in the reader's own backup.
+    const USAGE_KEY = "noesis.reader.v8.usage";
+    function track(pid, field) {
+      if (!pid) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(USAGE_KEY) || "{}"), u = all[pid] || (all[pid] = { firstAt: Date.now() });
+        u[field] = (u[field] || 0) + 1;
+        if (field === "done" && !u.minutesToDone) u.minutesToDone = Math.round((Date.now() - u.firstAt) / 60000);
+        localStorage.setItem(USAGE_KEY, JSON.stringify(all));
+      } catch {}
+    }
+    // Two logs of the same reader (backup, old build): add the counts, keep the earliest first open.
+    function mergeUsage(into, add) {
+      const out = { ...(into || {}) };
+      Object.entries(add || {}).forEach(([pid, u]) => {
+        if (!u || typeof u !== "object" || !Number.isFinite(+u.firstAt)) return;
+        const o = out[pid] ? { ...out[pid] } : { firstAt: +u.firstAt };
+        // Same first open: the same log seen twice (a backup restored, imported again), so keep the larger count.
+        const same = out[pid] && +out[pid].firstAt === +u.firstAt;
+        o.firstAt = Math.min(+o.firstAt || Infinity, +u.firstAt);
+        Object.entries(u).forEach(([k, v]) => { if (k !== "firstAt" && k !== "minutesToDone" && Number.isFinite(+v)) o[k] = same ? Math.max(+o[k] || 0, +v) : (+o[k] || 0) + +v; });
+        if (u.minutesToDone != null) o.minutesToDone = o.minutesToDone == null ? +u.minutesToDone : Math.min(+o.minutesToDone, +u.minutesToDone);
+        out[pid] = o;
+      });
+      return out;
+    }
+    const readUsage = () => { try { return JSON.parse(localStorage.getItem(USAGE_KEY) || "{}") || {}; } catch { return {}; } };
     const stateKey = (id) => `noesis.reader.v4.paper.${id}`;
     const oldNotesKey = (id) => `noesis.reader.v2.notes.${id}`;
     const oldTermsKey = (id) => `noesis.reader.v2.terms.${id}`;
@@ -1844,6 +1897,7 @@
       paper = { ...p };
       state = loadState(id);
       localStorage.setItem(CURRENT_KEY, id);
+      track(id, "opens");
       closeLibrary(); hidePops();
       $("start").hidden = true; document.body.classList.remove("is-start"); resetStart();
       $("echo").hidden = true;
@@ -3104,7 +3158,7 @@ ${pageText.slice(0, 3500)}
       save();
       hidePops();
       document.body.classList.add("switching"); setTimeout(() => document.body.classList.remove("switching"), 260);
-      if (pass === "recap") { renderNudge(); renderRetell(); renderFinish(); renderPurposeBack(); renderDrafts(); renderKept(); }
+      if (pass === "recap") { if (relayout) track(paper?.id, "done"); renderNudge(); renderRetell(); renderFinish(); renderPurposeBack(); renderDrafts(); renderKept(); }
       requestAnimationFrame(() => ["purposeQ", "purposeGuess", "pbAnswer"].forEach((id) => fit($(id))));
       if (relayout && pdfDoc) requestAnimationFrame(applyScale);
     }
@@ -3397,7 +3451,7 @@ ${state.interview.questions.map((q, i) => `**问：** ${q}\n\n**答：** ${state
       Object.keys(localStorage).filter((k) => k.startsWith("noesis.reader.v4.paper.")).forEach((k) => { papers[k.slice("noesis.reader.v4.paper.".length)] = readJson(k, null); });
       const data = {
         app: "noesis-paper-reader", version: 3, exported: new Date().toISOString(),
-        library: library(), papers, packs: readJson(PACKS_KEY, []), insights: insights(),
+        library: library(), papers, packs: readJson(PACKS_KEY, []), insights: insights(), usage: readUsage(),
         settings: { lang: $("langInput").value, provider: $("providerInput").value, claudeModel: $("claudeModel").value, model: $("modelInput").value, base: $("baseInput").value, vault: $("vaultInput").value, folder: $("folderInput").value }
       };
       const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
@@ -3409,6 +3463,15 @@ ${state.interview.questions.map((q, i) => `**问：** ${q}\n\n**答：** ${state
     async function importAll(file) {
       let data;
       try { data = JSON.parse(await file.text()); } catch { showToast("这个文件不是 Noesis 的备份。"); return; }
+      if (typeof data === "string") { try { data = JSON.parse(data); } catch {} }
+      // A usage log copied from an older build (localStorage "noesis.reader.v8.usage"): merge it, touch nothing else.
+      const looksUsage = data && typeof data === "object" && !Array.isArray(data) && data.app == null && Object.keys(data).length && Object.values(data).every((u) => u && typeof u === "object" && Number.isFinite(+u.firstAt));
+      if (looksUsage) {
+        const n = Object.keys(data).length;
+        if (!confirm(`这是 ${n} 篇论文的使用记录。合并进这台设备的记录（不同来源的次数相加，同一份记录不重复算）？其他数据不动。`)) return;
+        localStorage.setItem(USAGE_KEY, JSON.stringify(mergeUsage(readUsage(), data)));
+        renderUsageLine?.(); showToast(`已合并 ${n} 篇的使用记录。`); return;
+      }
       if (data?.app !== "noesis-paper-reader") { showToast("这个文件不是 Noesis 的备份。"); return; }
       if (!confirm(`导入 ${data.library?.length || 0} 篇论文。同一篇论文的批注、术语和复述会被备份里的内容覆盖。继续吗？`)) return;
       const list = library();
@@ -3420,6 +3483,7 @@ ${state.interview.questions.map((q, i) => `**问：** ${q}\n\n**答：** ${state
         data.insights.forEach((i) => { if (i?.id && !have.some((x) => x.id === i.id)) have.push(i); });
         saveInsights(have);
       }
+      if (data.usage && typeof data.usage === "object") { localStorage.setItem(USAGE_KEY, JSON.stringify(mergeUsage(readUsage(), data.usage))); renderUsageLine(); }
       if (Array.isArray(data.packs)) {
         const packs = readJson(PACKS_KEY, []);
         data.packs.forEach((pk) => { if (!packs.some((x) => x.id === pk.id)) packs.push(pk); });
@@ -5325,6 +5389,7 @@ ${await paperText(50000)}`;
     async function rateGap(id, rating) {
       const g = (state.gaps || []).find((x) => x.id === id); if (!g) return;
       g.rating = rating; g.auto = false;
+      track(paper?.id, `rated_${rating}`);
       setConcept(g.term, rating, { from: paper?.title || "", note: g.explain });
       if (rating === "known") state.terms = state.terms.filter((t) => !(t.gap && termKey(t.term) === termKey(g.term)));
       else syncGapTerm(g);
@@ -5759,7 +5824,36 @@ ${await paperText(50000)}`;
     function iconEl(tag, cls, name, text) { const e = el(tag, cls); e.innerHTML = ICON[name]; if (text) e.append(document.createTextNode(text)); return e; }
     function insightIndex(max = 24) {
       return [...insights()].sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || (b.updated || "").localeCompare(a.updated || ""))
-        .slice(0, max).map((i) => `- [${KIND_NAME[i.kind]}${i.kind === "open" && i.status === "answered" ? "·已答" : ""}] ${i.title}（${i.sources[0]?.short || ""}）`).join("\n");
+        .slice(0, max).map((i) => `- [${KIND_NAME[i.kind]}${i.kind === "open" && i.status === "answered" ? "·已答" : ""}] ${i.title}${i.claim ? `：${i.claim.replace(/\[[^\]]*\]/g, "").slice(0, 60)}` : ""}（${i.sources[0]?.short || ""}${i.sources.some((x) => x.stance === "con") ? "，有相反证据" : ""}）`).join("\n");
+    }
+    const srcWhere = (s) => `${s?.short || ""}${s?.page ? ` · p.${s.page}` : s?.section ? ` · ${s.section}` : ""}`;
+    // ---------- one layer: a cross-paper question is an open question in this same store ----------
+    // The reader's claim answers it; each judged passage becomes a source carrying its stance (sup / con).
+    // Contradicting sources also show under 反例或局限. Called by the cross-paper view whenever it saves.
+    function upsertCrossInsight({ xid, adopt, q, claim, kw, sources }) {
+      const list = insights();
+      const t = (q || "").trim().slice(0, 50);
+      const has = sources.length > 0 || !!(claim || "").trim();
+      let i = list.find((x) => x.cross === xid) || (adopt && list.find((x) => x.id === adopt && !x.cross)) ||
+        (has && t && list.find((x) => x.kind === "open" && !x.cross && x.title.trim().toLowerCase() === t.toLowerCase()));
+      if (!i) {
+        if (!has || !t) return null;
+        const now = new Date().toISOString();
+        i = { id: uid(), kind: "open", status: "open", title: t, body: "", anchors: [], sources: [], created: now, updated: now, fromCross: true };
+        list.unshift(i);
+      }
+      const before = JSON.stringify(i);
+      i.cross = xid;
+      if (t && i.fromCross) i.title = t;   // a question first written in a single paper keeps its own words
+      i.sources = [...(i.sources || []).filter((x) => x.cross !== xid), ...sources];
+      i.claim = (claim || "").trim();
+      if (i.claim) i.status = "answered"; else if (i.fromCross) i.status = "open";
+      i.anchors = [...new Set([...(i.anchors || []), ...kw.map(termKey).filter((k) => k.length >= 4)])].slice(0, 8);
+      const gone = !i.sources.length && !i.claim && i.fromCross;
+      if (!gone && JSON.stringify(i) === before) return i;
+      i.updated = new Date().toISOString();
+      saveInsights(gone ? list.filter((x) => x !== i) : list);
+      return gone ? null : i;
     }
     // Words that bring an insight back when another paper uses them: the reader's terms and
     // concepts found in the quote, and English phrases in the title.
@@ -5874,29 +5968,43 @@ ${await paperText(50000)}`;
       if (!list.length) { box.append(el("p", "quiet ins-empty", "读的时候选中一句，按 I 记成理解；它会在别的论文里遇到同样的词时回来。")); return; }
       INS_KINDS.forEach(([k, long]) => {
         const group = list.filter((i) => i.kind === k);
-        if (!group.length) return;
+        // Contradicting passages judged in a cross-paper question count as counterexamples too.
+        const mirrors = k === "limit" ? list.filter((i) => i.kind !== "limit" && i.sources.some((s) => s.stance === "con")) : [];
+        if (!group.length && !mirrors.length) return;
         const sec = el("div", "ins-group");
         sec.dataset.kind = k;
-        sec.append(el("h6", `k-${k}`, `${long} · ${group.length}`));
+        sec.append(el("h6", `k-${k}`, `${long} · ${group.length + mirrors.length}`));
         group.forEach((i) => sec.append(insightRow(i)));
+        mirrors.forEach((i) => sec.append(insightRow(i, true)));
         box.append(sec);
       });
     }
-    function insightRow(i) {
-      const row = el("div", `ins-row${i.status === "answered" ? " done" : ""}`);
+    function insightRow(i, mirror = false) {
+      const row = el("div", `ins-row${i.status === "answered" && !mirror ? " done" : ""}${mirror ? " mirror" : ""}`);
       const head = el("button", "ins-head");
       head.setAttribute("aria-expanded", "false");
-      const src = i.sources[0];
-      head.append(el("span", "t", i.title), el("small", "", `${src?.short || ""}${src ? ` · p.${src.page}` : ""}${i.sources.length > 1 ? ` · ${i.sources.length} 处` : ""}`));
+      const srcs = mirror ? i.sources.filter((s) => s.stance === "con") : i.sources;
+      const src = srcs[0];
+      const sup = i.sources.filter((s) => s.stance === "sup").length, con = i.sources.filter((s) => s.stance === "con").length;
+      const tally = mirror ? `相反 · 来自悬题` : (sup || con) ? [sup && `支持 ${sup}`, con && `相反 ${con}`].filter(Boolean).join(" · ") : "";
+      head.append(el("span", "t", i.title), el("small", "", tally ? `${tally}${src ? ` · ${srcWhere(src)}` : ""}` : `${src ? srcWhere(src) : ""}${i.sources.length > 1 ? ` · ${i.sources.length} 处` : ""}`));
       const more = el("div", "ins-more hidden");
-      if (i.body) more.append(el("p", "", i.body));
-      i.sources.forEach((s) => {
+      if (!mirror && i.claim) { const c = el("p", "ins-claim"); c.append(el("b", "", "跨篇结论 "), document.createTextNode(i.claim)); more.append(c); }
+      if (i.body && !mirror) more.append(el("p", "", i.body));
+      srcs.forEach((s) => {
         const b = el("button", "ins-src");
-        b.append(el("b", "", `${s.short} · p.${s.page}`), document.createTextNode(s.quote ? `  ${s.quote.slice(0, 90)}${s.quote.length > 90 ? "…" : ""}` : s.section ? `  ${s.section}` : ""));
+        if (s.stance) b.append(el("i", `st ${s.stance}`, s.stance === "con" ? "相反" : "支持"));
+        b.append(el("b", "", srcWhere(s)), document.createTextNode(s.quote ? `  ${s.quote.slice(0, 90)}${s.quote.length > 90 ? "…" : ""}` : s.section && s.page ? `  ${s.section}` : ""));
         b.addEventListener("click", () => goToSource(s));
         more.append(b);
       });
       const acts = el("div", "acts");
+      if (i.kind === "open" && !mirror) {
+        const xb = el("button", "", i.cross ? "回到跨篇" : "跨篇读这个");
+        xb.addEventListener("click", () => window.noesisCross?.ask(i));
+        acts.append(xb);
+      }
+      if (mirror) { row.append(head, more); head.addEventListener("click", () => { const open = more.classList.toggle("hidden") === false; head.setAttribute("aria-expanded", String(open)); }); return row; }
       if (i.kind === "open") {
         const st = el("button", "", i.status === "answered" ? "改回开着" : "标成已答");
         st.addEventListener("click", () => { i.status = i.status === "answered" ? "open" : "answered"; i.updated = new Date().toISOString(); saveInsights(insights()); });
@@ -5915,6 +6023,8 @@ ${await paperText(50000)}`;
       return row;
     }
     async function goToSource(s) {
+      if (s.cross && !library().some((p) => p.id === s.paper)) { closeLibrary(); window.noesisCross?.show(s); return; }
+      if (window.noesisCross?.isOpen()) window.noesisCross.close();
       if (paper?.id !== s.paper) {
         if (!library().some((p) => p.id === s.paper)) { showToast("那篇论文已经不在论文列表里了。"); return; }
         await openPaper(s.paper);
@@ -6008,7 +6118,7 @@ ${await paperText(50000)}`;
       const card = el("div", `note echo k-${i.kind}`);
       card.dataset.y = String(para.top);
       const head = el("small");
-      head.append(iconEl("span", `tag ins-tag k-${i.kind}`, "back", KIND_NAME[i.kind]), document.createTextNode(`${src.short} · p.${src.page}`));
+      head.append(iconEl("span", `tag ins-tag k-${i.kind}`, "back", KIND_NAME[i.kind]), document.createTextNode(srcWhere(src)));
       const t = el("div", "text ins-title", i.title);
       card.append(head, t);
       const acts = el("div", "acts");
@@ -6171,7 +6281,7 @@ ${await paperText(50000)}`;
         return;
       }
       if (plainBusy) { showToast("上一段还在改写。"); return; }
-      plainBusy = true;
+      plainBusy = true; track(paper?.id, "w");
       const a = old || { id: uid(), kind: "plain", page: para.page, rects: [], y: para.top, hash: para.hash, quote: para.text.slice(0, 160), text: "", created: new Date().toISOString() };
       const before = a.text;
       a.busy = true; a.collapsed = false;
@@ -6179,6 +6289,7 @@ ${await paperText(50000)}`;
       renderMargin(a.page);
       litPara(para, true);
       if (!document.body.classList.contains("has-margin") && apiKey()) showToast("正在改写这一段…");
+      if (!apiKey()) showToast("没有 AI key：prompt 已复制，贴给任意 AI，把回答贴回右下角。想直接改写，到设置里填 key。");
       const pid = paper.id, st = state;
       try {
         const reply = await askPlain(plainPrompt(para, prev, again ? before : ""));
@@ -6275,12 +6386,17 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
     // Cut a long title at a word boundary so file names don't end mid-word.
     const clip = (t, max) => { const s = safeName(t, 200); if (s.length <= max) return s; const cut = s.slice(0, max); return (cut.lastIndexOf(" ") > max * 0.6 ? cut.slice(0, cut.lastIndexOf(" ")) : cut).trim(); };
     function paperFileName(p) { return `${safeName(paperShort(p), 20)} ${clip(p.title, 50)}`; }
+    const ITHACA_KEY = "noesis.reader.v11.ithacaExport";
+    const ithacaOn = () => localStorage.getItem(ITHACA_KEY) === "1";
     function insightPath(i) { return `理解/${KIND_NAME[i.kind]}/${safeName(i.title)}`; }
     function buildExport(onlyId) {
       const files = [];
+      const sp = (s) => (s.page ? `${s.short} p.${s.page}` : s.short);
       const today = day();
       const list = insights();
-      const head = (extra) => `---\n${extra}\nsource: "noesis"\ncaptured_at: ${today}\n`;
+      const head = ithacaOn()
+        ? (extra) => `---\n${extra}\nintake_vault: "Ithaca-Inbox"\nintake_status: "raw"\nsource_type: "noesis"\nimport_policy: "review-before-main-vault"\ncaptured_at: ${today}\n`
+        : (extra) => `---\n${extra}\nsource: "noesis"\ncaptured_at: ${today}\n`;
       library().filter((p) => !onlyId || p.id === onlyId).forEach((p) => {
         const st = p.id === paper?.id ? state : readJson(stateKey(p.id), null);
         const anns = (st?.annotations || []).filter((a) => !a.busy && (a.text || a.insight)).sort((a, b) => a.page - b.page || anchorY(a) - anchorY(b));
@@ -6308,15 +6424,15 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       list.filter((i) => !onlyId || i.sources.some((s) => s.paper === onlyId)).forEach((i) => {
         const srcs = i.sources.map((s) => {
           const lp = library().find((p) => p.id === s.paper);
-          const link = lp ? `[[论文/${paperFileName(lp)}#p.${s.page}|${s.short} p.${s.page}]]` : `${s.short} p.${s.page}`;
-          return `- ${link}${s.section ? ` · ${s.section}` : ""}${s.quote ? `\n  > ${s.quote.replace(/\n/g, " ")}` : ""}`;
+          const link = lp && s.page ? `[[论文/${paperFileName(lp)}#p.${s.page}|${sp(s)}]]` : sp(s);
+          return `- ${s.stance ? `${s.stance === "con" ? "相反" : "支持"}：` : ""}${link}${s.section ? ` · ${s.section}` : ""}${s.quote ? `\n  > ${s.quote.replace(/\n/g, " ")}` : ""}`;
         }).join("\n");
-        files.push({ path: `${insightPath(i)}.md`, text: `${head(`title: ${yq(i.title)}\nkind: ${yq(KIND_LONG[i.kind])}${i.kind === "open" ? `\nstatus: ${yq(i.status === "answered" ? "answered" : "open")}` : ""}`)}updated: ${day(i.updated)}\nsources:\n${i.sources.map((s) => `  - ${yq(`${s.short} p.${s.page}`)}`).join("\n")}\nanchors: [${(i.anchors || []).map(yq).join(", ")}]\ntags:\n  - "noesis/理解"\n---\n\n# ${i.title}\n\n${i.body ? `${i.body}\n\n` : ""}## 来源\n\n${srcs}\n` });
+        files.push({ path: `${insightPath(i)}.md`, text: `${head(`title: ${yq(i.title)}\nkind: ${yq(KIND_LONG[i.kind])}${i.kind === "open" ? `\nstatus: ${yq(i.status === "answered" ? "answered" : "open")}` : ""}`)}updated: ${day(i.updated)}\nsources:\n${i.sources.map((s) => `  - ${yq(sp(s))}`).join("\n")}\nanchors: [${(i.anchors || []).map(yq).join(", ")}]\ntags:\n  - "noesis/理解"\n---\n\n# ${i.title}\n\n${i.claim ? `## 跨篇结论\n\n${i.claim}\n\n` : ""}${i.body ? `${i.body}\n\n` : ""}## 来源\n\n${srcs}\n` });
       });
       if (list.length) {
         const idx = INS_KINDS.map(([k, long]) => {
           const g = list.filter((i) => i.kind === k);
-          return g.length ? `## ${long}\n\n${g.map((i) => `- [[${insightPath(i)}|${i.title}]] · ${i.sources.map((s) => `${s.short} p.${s.page}`).join("、")}${i.status === "answered" ? " · 已答" : ""}`).join("\n")}` : "";
+          return g.length ? `## ${long}\n\n${g.map((i) => `- [[${insightPath(i)}|${i.title}]] · ${i.sources.map(sp).join("、")}${i.status === "answered" ? " · 已答" : ""}`).join("\n")}` : "";
         }).filter(Boolean).join("\n\n");
         files.push({ path: "理解/INDEX.md", text: `${head(`title: "Noesis 理解索引"`)}tags:\n  - "noesis/理解"\n---\n\n# 理解索引\n\n${idx}\n` });
       }
@@ -6332,7 +6448,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         [/\[原文 p\./g, "[Paper p."], [/^## 读完$/gm, "## Done"], [/^## 这篇长出来的理解$/gm, "## Insights from this paper"], [/^- (连接|概念|方法|局限|悬题)：\[\[/gm, (m, k) => `- ${EN_KIND[k]}: [[`],
         [/^## (和我课题的连接|概念|方法|反例或局限|悬题)$/gm, (m, k) => `## ${EN_KIND[k]}`], [/ · 已答$/gm, " · answered"], [/^# 理解索引$/m, "# Insight index"],
         [/^title: "Noesis 理解索引"$/m, 'title: "Noesis insight index"'], [/^title: "未命名论文"$/m, 'title: "Untitled paper"'], [/^kind: "(和我课题的连接|概念|方法|反例或局限|悬题)"$/m, (m, k) => `kind: "${EN_KIND[k]}"`],
-        [/^ {2}- "noesis\/页边"$/m, '  - "noesis/margin"'], [/^ {2}- "noesis\/理解"$/m, '  - "noesis/insight"'], [/^## 来源$/m, "## Sources"]];
+        [/^ {2}- "noesis\/页边"$/m, '  - "noesis/margin"'], [/^ {2}- "noesis\/理解"$/m, '  - "noesis/insight"'], [/^## 来源$/m, "## Sources"], [/^## 跨篇结论$/m, "## Cross-paper claim"], [/^- 相反：/gm, "- Contradicts: "], [/^- 支持：/gm, "- Supports: "]];
       let text = f.text;
       for (const [re, to] of MD) text = text.replace(re, to);
       return { path: enPath(f.path), text: enPath(text) };
@@ -6369,11 +6485,12 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           let dir = e?.altKey ? null : await kvGet("exportDir").catch(() => null);
           if (dir && (await dir.queryPermission({ mode: "readwrite" })) !== "granted" && (await dir.requestPermission({ mode: "readwrite" })) !== "granted") dir = null;
           if (!dir) {
-            showToast("选一个文件夹存笔记，比如 Obsidian 库里的 Noesis。");
+            showToast(ithacaOn() ? "选 Ithaca-Inbox 里放 Noesis 的文件夹（建议 00_Raw/Noesis）。" : "选一个文件夹存笔记，比如 Obsidian 库里的 Noesis。");
             dir = await window.showDirectoryPicker({ id: "noesis-export", mode: "readwrite" });
             await kvPut("exportDir", dir).catch(() => {});
           }
           for (const f of files) await writePath(dir, f.path, f.text);
+          if (onlyId) track(onlyId, "saved");
           showToast(`已写进 ${dir.name}：${files.length} 个文件。按住 ⌥ 点可以换文件夹。`);
           return;
         } catch (err) { if (err?.name === "AbortError") return; console.warn(err); }
@@ -6418,6 +6535,14 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
     }, { passive: true });
     $("insExport").addEventListener("click", exportMarkdown);
     $("nudgeInput").checked = nudgeOn();
+    $("ithacaInput").checked = ithacaOn();
+    $("ithacaInput").addEventListener("change", () => { try { localStorage.setItem(ITHACA_KEY, $("ithacaInput").checked ? "1" : "0"); } catch {} });
+    function renderUsageLine() {
+      const log = readUsage(), n = Object.keys(log).length;
+      const sum = (f) => Object.values(log).reduce((a, u) => a + (+u[f] || 0), 0);
+      $("usageLine").textContent = n ? `本机使用记录：${n} 篇 · 打开 ${sum("opens")} 次 · W ${sum("w")} 次 · 读完 ${sum("done")} 次` : "";
+    }
+    renderUsageLine();
     $("nudgeInput").addEventListener("change", () => {
       localStorage.setItem(NUDGE_KEY, $("nudgeInput").checked ? "1" : "0");
       if (!nudgeOn()) { slipFor = null; hideEcho(); }
@@ -6526,8 +6651,22 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       let saveTimer = null;
 
       const blank = () => ({ q: "", kw: "", docs: [], passages: {}, order: [], cands: {}, claim: "", cols: ["做法", "结果"], cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, view: "stream", picks: [] });
-      const load = () => { S = { ...blank(), ...readJson(XP_KEY, {}) }; };
-      const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => writeJson(XP_KEY, S), 250); };
+      const load = () => { S = { ...blank(), ...readJson(XP_KEY, {}) }; if (!S.xid) S.xid = `q${uid()}`; };
+      const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { writeJson(XP_KEY, S); syncLayer(); }, 250); };
+      // The question, the claim and every judged passage also live in the insight store (one layer):
+      // single-paper reading brings them back as echoes, and the drawer lists them with the other insights.
+      function syncLayer() {
+        try {
+          const sources = shown().filter((p) => p.v === "s" || p.v === "x").map((p) => {
+            const d = docOf(p.doc) || {};
+            return { paper: d.lib || null, cross: S.xid, doc: p.doc, cite: p.cite || "", short: d.label || "", title: d.title || "", page: p.page || null,
+              quote: (p.kind === "table" ? p.capText || "" : p.text || "").replace(/\s+/g, " ").trim().slice(0, 400), section: p.kind === "table" ? p.cap || "" : p.sec || "",
+              stance: p.v === "s" ? "sup" : "con", at: p.vAt || "" };
+          });
+          const i = upsertCrossInsight({ xid: S.xid, adopt: S.adopt, q: S.q, claim: S.claim, kw: keywords(), sources });
+          if (i && S.adopt) { delete S.adopt; writeJson(XP_KEY, S); }
+        } catch (e) { console.debug("layer sync skipped", e); }
+      }
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
       const docOf = (id) => S.docs.find((d) => d.id === id);
       const shown = () => S.order.map((id) => S.passages[id]).filter(Boolean);
@@ -6540,7 +6679,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           "我的结论": "My claim", "只有你写": "Only you write it", "先看 AI 草答": "Show AI draft first", "导出结论卡": "Export claim card", "覆盖": "Coverage", "支持": "Supports", "相反": "Contradicts", "无关": "Irrelevant",
           "核过": "Checked", "未看": "Unread", "已判断": "Judged", "未判断": "Not judged", "收起表格": "Fold table", "整张表": "Whole table", "全段": "Whole paragraph", "译": "Translate", "看原页": "Open page", "无页码 · 网页全文": "No page · web full text", "找段落": "Find passages", "关键词": "Keywords", "AI 列关键词": "AI keywords",
           "导入 PDF 或网页全文": "Import PDFs or web full text", "从论文列表选": "From my papers", "回到单篇阅读（Esc）": "Back to single paper (Esc)", "资料和关键词": "Sources and keywords", "核对": "Check",
-          "回去改": "Go back and fix", "仍然导出": "Export anyway", "存到 Obsidian": "Save to Obsidian", "复制 Markdown": "Copy Markdown", "下载 .md": "Download .md", "新问题": "New question", "跨篇读": "Across papers" });
+          "回去改": "Go back and fix", "仍然导出": "Export anyway", "存到 Obsidian": "Save to Obsidian", "复制 Markdown": "Copy Markdown", "下载 .md": "Download .md", "新问题": "New question", "跨篇读": "Across papers", "你记过的": "You noted", "大白话": "Plain words", "收起大白话": "Fold plain words", "展开大白话": "Plain words", "和这个问题": "On the question" });
         UI_RULES.push([/^已看 (\d+) \/ (\d+) 篇$/, "Read $1 / $2"], [/^(\d+) 篇的覆盖$/, "Coverage of $1"], [/^再给 3 段$/, "3 more"]);
       }
       const T = (s) => tr(s);
@@ -6662,7 +6801,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           const short = (p.title || p.meta || "paper").slice(0, 60);
           await addPdfBytes(bytes, p.uploadedName || `${short}.pdf`);
           const d = S.docs[S.docs.length - 1];
-          d.title = p.title || "";
+          d.title = p.title || ""; d.lib = p.id;   // so its sources open the paper itself in single reading
           retag(); persist(); render();
         } catch { showToast("这篇的 PDF 取不到。先在单篇阅读里打开一次，或下载后导入。"); }
       }
@@ -7167,6 +7306,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       function setVerdict(id, v) {
         const p = S.passages[id]; if (!p) return;
         p.v = p.v === v ? "" : v;
+        p.vAt = new Date().toISOString();
         if ((p.v === "s" || p.v === "x") && !p.cite) {
           const d = docOf(p.doc);
           const base = `${d.tag}${p.page || ""}`;
@@ -7205,6 +7345,45 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const out = await machineTranslate(src);
         p.tr = out.main || out.text || "翻译服务连不上。";
         persist(); renderStream();
+      }
+
+      // W: the same plain-words rewrite as in single reading, here tied to the question instead of the previous paragraph.
+      // Kept on the passage; W again folds it without asking the AI twice.
+      let plainBusyX = false;
+      async function plainPassage(id) {
+        const p = S.passages[id]; if (!p || p.plainWait) return;
+        if (p.plain) { p.plainOff = !p.plainOff; persist(); renderStream(); return; }
+        if (plainBusyX) { showToast("上一段还在改写。"); return; }
+        const d = docOf(p.doc) || {};
+        const text = p.kind === "table" ? [p.capText, ...(p.rowsText || p.text.split("\n")).slice(0, 16)].filter(Boolean).join("\n") : p.text;
+        if (!text) return;
+        if (!apiKey()) showToast("没有 AI key：prompt 已复制，贴给任意 AI，把回答贴回右下角。想直接改写，到设置里填 key。");
+        plainBusyX = true; p.plainWait = true; renderStream(); track(d.lib, "w");
+        try {
+          const reply = await askPlain(`把论文里的这一段改写成大白话，写给下面这位读者。
+
+<reader>
+${readerContext(1800) || "（没有读者画像）"}
+</reader>
+
+读者正在跨几篇论文回答一个问题：${S.q || "（没写问题）"}
+这一段出自 ${d.label || ""}${d.title ? `（${d.title}）` : ""}${p.page ? `，p.${p.page}` : ""}${p.sec ? `，${p.sec}` : ""}：
+${text.slice(0, 2400)}
+
+要求：
+- 用${lang().name}，3 到 5 句。先说这段到底在说什么，再说作者为什么要这么说或这么做。
+- 关键术语保留英文；读者已经懂的概念直接用，不再解释。
+- 只讲这一段写了的，不补原文没有的结论；这段没交代的，直接写“这段没写”。
+- 不替读者判断支持还是相反。
+- 最后单独一行，以“和这个问题：”开头，用一句话说这段讲到了问题的哪一部分（如果没讲到，就写“没直接讲到”）。`);
+          if (!reply) throw null;
+          const ls = String(reply).trim().split("\n");
+          const k = ls.findIndex((l) => /^\s*(?:\*\*)?和这个问题[:：]/.test(l));
+          p.plainRel = k >= 0 ? ls[k].replace(/^\s*(?:\*\*)?和这个问题[:：]\s*(?:\*\*)?/, "").replace(/\*\*$/, "").trim() : "";
+          p.plain = (k >= 0 ? ls.filter((_, j) => j !== k) : ls).join("\n").trim();
+          p.plainOff = false;
+        } catch (e) { if (e) showToast(`大白话没生成：${String(e.message || e).slice(0, 60)}`); }
+        finally { plainBusyX = false; delete p.plainWait; persist(); renderStream(); }
       }
 
       // ---------- page bitmaps and crops ----------
@@ -7325,6 +7504,22 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           ${S.searched ? `<button id="xpNewQ" class="xp-more" style="margin-left:auto">${esc(T("新问题"))}</button>` : ""}</div>
         </div>`;
       }
+      // Insights the reader already wrote (in single papers or earlier questions) that share this question's words.
+      let mineOpen = null;
+      function mineHtml() {
+        const kws = keywords().map(termKey).filter((k) => k.length >= 3);
+        if (!kws.length) return "";
+        const hay = ` ${termKey(`${S.q} ${S.kw}`).replace(/[,，;；、]/g, " ")} `;
+        const hits = insights().filter((i) => i.cross !== S.xid).map((i) => {
+          const text = ` ${termKey(`${i.title} ${i.body || ""} ${i.claim || ""}`)} `;
+          const score = (i.anchors || []).filter((a) => a.length >= 3 && hay.includes(` ${a} `)).length + kws.filter((k) => text.includes(k)).length;
+          return [i, score];
+        }).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || KIND_RANK[a[0].kind] - KIND_RANK[b[0].kind]).slice(0, 3).map(([i]) => i);
+        if (!hits.length) return "";
+        const open = hits.find((i) => i.id === mineOpen);
+        const detail = open ? `<div class="xp-mine-more">${open.claim ? `<p><b>跨篇结论</b> ${esc(open.claim)}</p>` : ""}${open.body ? `<p>${esc(open.body)}</p>` : ""}${open.sources.slice(0, 3).map((s, k) => `<button data-ins-src="${open.id}:${k}">${s.stance ? `<i class="st ${s.stance}">${s.stance === "con" ? "相反" : "支持"}</i>` : ""}<b>${esc(srcWhere(s))}</b> ${esc((s.quote || "").slice(0, 110))}${(s.quote || "").length > 110 ? "…" : ""}</button>`).join("")}</div>` : "";
+        return `<div class="xp-mine"><span class="xp-h">${esc(T("你记过的"))}</span>${hits.map((i) => `<button data-ins="${i.id}" aria-expanded="${i.id === mineOpen}"><i class="k-${i.kind}">${esc(KIND_NAME[i.kind])}</i><span>${esc(i.title)}</span><small>${esc(i.sources[0] ? srcWhere(i.sources[0]) : "")}</small></button>`).join("")}${detail}</div>`;
+      }
       function cardHtml(p) {
         const d = docOf(p.doc) || { label: "?", tag: "?" };
         const loc = d.kind === "pdf" ? `p.${p.page}${p.kind === "table" ? ` · ${p.cap || "表"}${p.cut ? "（截取命中的几行）" : ""}` : p.sec ? ` · ${p.sec}` : ""}` : `${p.kind === "table" ? p.cap || "表" : p.sec || "正文"}${p.n && p.kind !== "table" ? ` · 第 ${p.n} 段` : ""}`;
@@ -7346,10 +7541,12 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
           else if (openFull.has(p.id)) moreBtn = `<button data-t="full">${esc(T("收起"))}</button>`;
         }
         const tr = p.tr ? `<div class="xp-tr${p.tr === "…" ? " wait" : ""}">${p.tr === "…" ? "正在翻译…" : esc(p.tr)}</div>` : "";
+        const plain = p.plainWait ? `<div class="xp-plain wait" role="status">正在改写这一段…</div>`
+          : p.plain && !p.plainOff ? `<div class="xp-plain"><span class="xp-plain-tag">${esc(T("大白话"))}</span>${mdLite(p.plain)}${p.plainRel ? `<div class="rel">${esc(T("和这个问题"))}：${esc(p.plainRel)}</div>` : ""}</div>` : "";
         return `<article class="xp-card${p.v === "n" ? " is-n" : ""}${p.id === focusId ? " is-focus" : ""}" data-id="${p.id}" tabindex="-1">
           <div class="xp-meta"><input type="checkbox" class="xp-pick" aria-label="勾选并排看" title="勾两三段，点上面的“并排看”对照原页" ${S.picks.includes(p.id) ? "checked" : ""}><span class="src">${esc(d.label)}</span><span class="loc">${esc(loc)}</span>${d.kind === "web" ? `<span class="xp-nopage">${esc(T("无页码 · 网页全文"))}</span>` : ""}${p.cite && p.v && p.v !== "n" ? `<span class="xp-cite">${esc(p.cite)}</span>` : ""}<span class="xp-acts">${acts}</span></div>
-          ${body}${tr}${flags}
-          <div class="xp-tools">${p.tr ? "" : `<button data-t="tr">${esc(T("译"))}</button>`}${moreBtn}<button data-t="page">${esc(T("看原页"))}</button></div>
+          ${body}${tr}${plain}${flags}
+          <div class="xp-tools">${p.tr ? "" : `<button data-t="tr">${esc(T("译"))}</button>`}<button data-t="plain" title="${esc(T("大白话"))} · W">${esc(T(p.plain ? (p.plainOff ? "展开大白话" : "收起大白话") : "大白话"))}<kbd>W</kbd></button>${moreBtn}<button data-t="page">${esc(T("看原页"))}</button></div>
         </article>`;
       }
       const openFull = new Set();
@@ -7389,6 +7586,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         if (S.showSetup || !S.searched) html += setupHtml();
         else html += `<div class="xp-sum"><span><b>${S.docs.length} 篇</b> · ${esc(S.searchedKw || "")}</span><button id="xpEditSetup">${esc(T("资料和关键词"))}</button></div>`;
         if (busy) html += `<div class="xp-busy" id="xpBusy" role="status">${esc(busy)}</div>`;
+        html += mineHtml();
         const list = shown();
         if (S.searched) {
           const live = list.filter((p) => !docOf(p.doc)?.irr);
@@ -7632,6 +7830,13 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         t.focus();
       }
 
+      function newQuestion(q) {
+        clearTimeout(saveTimer); writeJson(XP_KEY, S); syncLayer();   // the old question is kept in the insight store first
+        $("xpGate").classList.add("hidden");
+        Object.assign(S, { q, passages: {}, order: [], cands: {}, claim: "", cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, picks: [], draft: null, xid: `q${uid()}` });
+        delete S.adopt;
+        S.docs.forEach((d) => { delete d.irr; });
+      }
       // ---------- open / close ----------
       function openXp() {
         if (!S) load();
@@ -7643,8 +7848,28 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         if (!S.q) $("xpQ").focus();
         if (localStorage.getItem(XP_DRAFT_KEY) === "1") draftAnswer();
       }
-      function closeXp() { closeEditor(); xp.hidden = true; document.body.classList.remove("xp-on"); writeJson(XP_KEY, S); }
-      window.noesisCross = { open: openXp, close: closeXp };
+      function closeXp() { closeEditor(); xp.hidden = true; document.body.classList.remove("xp-on"); clearTimeout(saveTimer); writeJson(XP_KEY, S); syncLayer(); }
+      // From the drawer: an open question becomes the cross-paper question (or brings its session back);
+      // a cross-paper source opens here, on its passage, when that question is still the current one.
+      function askXp(ins) {
+        if (!S) load();
+        if (ins.cross && ins.cross === S.xid) { openXp(); return; }
+        if (ins.cross) { showToast("这一题的段落判断和结论都在理解里；跨篇里现在是另一个问题。"); return; }
+        const busyQ = S.q.trim() && (S.searched || shown().some((p) => p.v) || S.claim.trim());
+        if (busyQ && S.q.trim() !== ins.title.trim() && !confirm(`把跨篇问题换成「${ins.title}」？现在这一题的判断和结论已经存在理解里。`)) return;
+        if (busyQ) newQuestion(ins.title); else S.q = ins.title;
+        S.adopt = ins.id; writeJson(XP_KEY, S);
+        openXp();
+      }
+      function showSrc(src) {
+        if (!S) load();
+        openXp();
+        const p = src.cross === S.xid && Object.values(S.passages).find((x) => x.doc === src.doc && (x.cite === src.cite || (x.page === src.page && x.text?.replace(/\s+/g, " ").startsWith(src.quote.slice(0, 60)))));
+        if (!p) { showToast("这一题已经换成新问题了；原句和出处都在理解里。"); return; }
+        S.view = "stream"; S.showSetup = false; if (!S.order.includes(p.id)) S.order.push(p.id);
+        focusId = p.id; render(); scrollFocus();
+      }
+      window.noesisCross = { open: openXp, close: closeXp, ask: askXp, show: showSrc, isOpen: () => !xp.hidden };
       if (new URLSearchParams(location.search).has("xpdebug")) window.__xpdbg = { rt, pdfParas, docOf, claimMarkdown, S: () => S };   // for automated checks
       function scrollFocus() {
         const c = stream.querySelector(`.xp-card[data-id="${focusId}"]`);
@@ -7701,12 +7926,13 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         if (t.closest("#xpKwAi")) { aiKeywords(); return; }
         if (t.closest("#xpEditSetup") || t.closest("[data-setup]")) { S.showSetup = true; persist(); renderStream(); stream.scrollTop = 0; $("xpKw")?.focus(); return; }
         if (t.closest("#xpNewQ")) {
-          if (!confirm("开始一个新问题？资料留着，段落判断、结论和表格清空。")) return;
-          $("xpGate").classList.add("hidden");
-          Object.assign(S, { q: "", passages: {}, order: [], cands: {}, claim: "", cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, picks: [], draft: null });
-          S.docs.forEach((d) => { delete d.irr; });
+          if (!confirm("开始一个新问题？资料留着，段落判断、结论和表格清空（这一题已经存在“我的”理解里）。")) return;
+          newQuestion("");
           persist(); render(); $("xpQ").focus(); return;
         }
+        const mi = t.closest("[data-ins]"); if (mi) { mineOpen = mineOpen === mi.dataset.ins ? null : mi.dataset.ins; renderStream(); return; }
+        const ms = t.closest("[data-ins-src]");
+        if (ms) { const [iid, k] = ms.dataset.insSrc.split(":"); const src = insights().find((x) => x.id === iid)?.sources[+k]; if (src) goToSource(src); return; }
         if (t.closest("#xpFromLib")) {
           const box = $("xpLibPick");
           box.innerHTML = box.innerHTML ? "" : `<div class="xp-docs" style="margin-top:8px">${library().slice(0, 40).map((p) => `<div class="xp-doc"><span class="tag">＋</span><span class="name"><button data-lib="${esc(p.id)}">${esc(p.title || p.meta || p.id)}</button></span><span class="kind">${p.source === "upload" ? "已上传" : "链接"}</span><span></span></div>`).join("")}</div>`;
@@ -7725,6 +7951,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const act = t.closest(".xp-act"); if (act) { focusId = id; setVerdict(id, act.dataset.v); return; }
         const tool = t.closest("[data-t]");
         if (tool?.dataset.t === "tr") { translate(id); return; }
+        if (tool?.dataset.t === "plain") { focusId = id; plainPassage(id); return; }
         if (tool?.dataset.t === "full") { openFull.has(id) ? openFull.delete(id) : openFull.add(id); renderStream(); return; }
         if (tool?.dataset.t === "page" || t.closest(".xp-crop")) { openCompare([id]); return; }
         if (focusId !== id) { focusId = id; stream.querySelectorAll(".xp-card").forEach((c) => c.classList.toggle("is-focus", c.dataset.id === focusId)); }
@@ -7794,7 +8021,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
         const act = { s: () => focusId && setVerdict(focusId, "s"), x: () => focusId && setVerdict(focusId, "x"), " ": () => focusId && setVerdict(focusId, "n"),
           ArrowDown: () => moveFocus(1), j: () => moveFocus(1), ArrowUp: () => moveFocus(-1), k: () => moveFocus(-1),
-          c: () => focusId && togglePick(focusId), t: () => focusId && translate(focusId), v: () => (S.picks.length ? openCompare(S.picks) : focusId && openCompare([focusId])), e: () => openEditor() }[k];
+          c: () => focusId && togglePick(focusId), t: () => focusId && translate(focusId), w: () => focusId && plainPassage(focusId), v: () => (S.picks.length ? openCompare(S.picks) : focusId && openCompare([focusId])), e: () => openEditor() }[k];
         if (act) { e.preventDefault(); act(); }
       }, true);
 
