@@ -4995,7 +4995,7 @@ ${pk.letter?.body ? `<h2>首联信草稿</h2><div class="letter">${esc(pk.letter
         head.append(el("strong", "", t.term), ...(t.gap ? [el("span", "tag", "知识差")] : []), el("span", "cnt", textCache.size ? `${countTerm(t.term)} 处` : ""), del);
         const input = document.createElement("input");
         input.value = t.meaning || ""; input.placeholder = "我的解释";
-        input.addEventListener("change", () => { t.meaning = input.value.trim(); save(); });
+        input.addEventListener("change", () => { t.meaning = input.value.trim(); t.mine = !!t.meaning; save(); });
         row.append(head, input);
         box.append(row);
       });
@@ -5517,18 +5517,23 @@ ${await paperText(50000)}`;
       const skipped = found.filter((g) => g.auto).length;
       showToast(`列出 ${found.length} 个概念${skipped ? `，${skipped} 个你懂的已跳过` : ""}${missed ? `；${missed} 个在原文里没对上，已丢掉` : ""}。`);
     }
+    // A gap keeps its term's explanation up to date until the reader writes their own (t.mine).
+    const gapMeaning = (g) => `${g.explain}${g.source ? `（${g.source}）` : ""}`;
     function syncGapTerm(g) {
-      const meaning = `${g.explain}${g.source ? `（${g.source}）` : ""}`;
+      const meaning = gapMeaning(g);
       const t = state.terms.find((x) => termKey(x.term) === termKey(g.term));
-      if (t) { if (t.gap || !t.meaning) { t.meaning = meaning; t.gap = true; } }
+      if (t) { if (!t.mine && (t.gap || !t.meaning)) { t.meaning = meaning; t.gap = true; } }
       else state.terms.unshift({ id: uid(), term: g.term, meaning, gap: true, created: new Date().toISOString() });
     }
     async function rateGap(id, rating) {
       const g = (state.gaps || []).find((x) => x.id === id); if (!g) return;
       g.rating = rating; g.auto = false;
+      // Terms saved before the mark existed: an explanation that isn't the gap's own text was typed by the reader.
+      const own = state.terms.find((t) => t.gap && termKey(t.term) === termKey(g.term));
+      if (own?.meaning && own.meaning !== gapMeaning(g)) own.mine = true;
       track(paper?.id, `rated_${rating}`);
       setConcept(g.term, rating, { from: paper?.title || "", note: g.explain });
-      if (rating === "known") state.terms = state.terms.filter((t) => !(t.gap && termKey(t.term) === termKey(g.term)));
+      if (rating === "known") state.terms = state.terms.filter((t) => !(t.gap && !t.mine && termKey(t.term) === termKey(g.term)));
       else syncGapTerm(g);
       save(); renderGaps(); buildTermRegex(); renderTerms(); renderMe();
       // Rating a gap can move the red circle to another page.
