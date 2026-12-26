@@ -2651,6 +2651,16 @@
       window.getSelection()?.removeAllRanges();
       return a;
     }
+    // An answer about a selection goes to the paper and the place it was asked about, whatever is open or selected by now.
+    function pinAnswer(pid, st, pend, answer, extra) {
+      if (paper?.id !== pid) {
+        st.annotations.push({ id: uid(), kind: "ai", page: pend.page, rects: pend.rects, quote: pend.quote || (pend.region ? "（框选区域）" : ""), region: !!pend.region, text: answer, ...extra, created: new Date().toISOString() });
+        putState(pid, st);
+        return;
+      }
+      const now = pending; pending = pend; addAnnotation("ai", answer, extra); pending = now;
+      hidePops();
+    }
     function addPinned(text, extra) {
       const a = { id: uid(), kind: "ai", page: currentPage, rects: [], y: 0, quote: "", text, ...extra, created: new Date().toISOString() };
       state.annotations.push(a); save(); renderMargin(a.page);
@@ -2880,14 +2890,7 @@ ${pageText.slice(0, 3500)}
       const pid = paper?.id, st = state, pend = pending;
       try {
         const answer = await callAi(prompt, undefined, withImage ? await regionImage(pend.page, pend.rects[0]) : null, { fast: true });
-        const extra = { question: question || (region ? "解释这块" : "解释这段") };
-        if (paper?.id !== pid) {
-          st.annotations.push({ id: uid(), kind: "ai", page: pend.page, rects: pend.rects, quote: pend.quote || (pend.region ? "（框选区域）" : ""), region: !!pend.region, text: answer, ...extra, created: new Date().toISOString() });
-          putState(pid, st);
-          return;
-        }
-        const now = pending; pending = pend; addAnnotation("ai", answer, extra); pending = now;
-        hidePops();
+        pinAnswer(pid, st, pend, answer, { question: question || (region ? "解释这块" : "解释这段") });
       } catch (e) {
         await copyText(prompt, "AI 请求失败，prompt 已复制。");
         body.textContent = `请求没有成功（${e.message.slice(0, 80)}）。prompt 已复制。`;
@@ -3322,6 +3325,7 @@ ${pageText.slice(0, 3500)}
     async function checkRecap() {
       const r = state.recap;
       if (!r.q1 && !r.q2 && !r.q3) { showToast("先写几句，再对照原文。"); return; }
+      const pid = paper?.id, st = state;
       const prompt = `下面是一位读者读完论文后，用自己的话写的三句复述。请逐条对照论文原文检查。
 
 规则：
@@ -3344,8 +3348,8 @@ ${await paperText(60000)}`;
         if (!reply) { $("recapStatus").textContent = ""; return; }
         const out = parseJson(reply);
         if (!out) throw new Error("没有拿到可读的结果");
-        ["q1", "q2", "q3"].forEach((k) => { if (out[k]) state.feedback[k] = out[k]; });
-        save(); renderFeedback();
+        ["q1", "q2", "q3"].forEach((k) => { if (out[k]) st.feedback[k] = out[k]; });
+        putState(pid, st); renderFeedback();
         $("recapStatus").textContent = "";
       } catch (e) {
         $("recapStatus").textContent = `没成功（${e.message.slice(0, 60)}）。`;
@@ -3360,6 +3364,7 @@ ${await paperText(60000)}`;
       save(); restoreFields(); markFinished();
     }
     async function draftCard() {
+      const pid = paper?.id, st = state;
       const prompt = `根据读者自己的复述和论文原文，起草一张面谈用的“能聊卡”。尽量保留读者的原话，只修正与原文不符的地方，并补上原文里关键的数字或名词。
 
 只输出 JSON：{"one":"一句话概括","method":"方法（关键设计）","limit":"局限","ask":"一个可以问研究者的具体问题"}，每项不超过 60 字，用${lang().name}。${lang().code === "ja" ? "ask 用面谈时可以直接说出口的敬语（です・ます体，如「〜についてお伺いしてもよろしいでしょうか」）。" : ""}
@@ -3377,8 +3382,9 @@ ${await paperText(50000)}`;
       try {
         const out = parseJson(await callAi(prompt, `Reply with JSON only, in ${lang().en}.`));
         if (!out) throw new Error("no json");
-        ["one", "method", "limit", "ask"].forEach((k) => { if (out[k]) state.card[k] = out[k]; });
-        save(); restoreFields(); markFinished();
+        ["one", "method", "limit", "ask"].forEach((k) => { if (out[k]) st.card[k] = out[k]; });
+        putState(pid, st);
+        if (paper?.id === pid) { restoreFields(); markFinished(); }
       } catch { await copyText(prompt, "请求失败，prompt 已复制。"); }
       finally { $("draftCard").textContent = "AI 起草"; }
     }
@@ -3813,6 +3819,7 @@ ${state.interview.questions.map((q, i) => `**问：** ${q}\n\n**答：** ${state
     }
     async function skimPaper() {
       if (!pdfDoc || !lines.size) { showToast("还在读取全文，稍等再点。"); return; }
+      const pid = paper?.id;
       const prompt = `从下面这篇论文里，挑出最能说明三件事的原句：goal（研究要解决什么问题）、method（怎么做的）、result（发现了什么）。每类 2–3 句。
 
 规则：必须逐字照抄原文里的英文句子（不要改写、不要翻译），每句不超过 40 个词；优先从摘要、引言、结论里挑。
@@ -3825,6 +3832,7 @@ ${await paperText(50000)}`;
       $("skimBtn").textContent = "正在标…";
       try {
         const out = parseJson(await callAi(prompt, "Reply with JSON only. Copy sentences verbatim from the paper."));
+        if (paper?.id !== pid) return;   // the sentences can only be found in the paper they came from
         if (!out) throw new Error("没有拿到可读的结果");
         const found = [];
         let missed = 0;
@@ -4049,8 +4057,9 @@ ${pageText.slice(0, 3500)}`;
         return;
       }
       body.textContent = "AI 正在还原公式…";
-      const img = pending.region && canSee() ? await regionImage(pending.page, pending.rects[0]) : null;
-      try { addAnnotation("ai", await callAi(prompt, undefined, img, { fast: true }), { question: q }); hidePops(); }
+      const pid = paper?.id, st = state, pend = pending;
+      const img = pend.region && canSee() ? await regionImage(pend.page, pend.rects[0]) : null;
+      try { pinAnswer(pid, st, pend, await callAi(prompt, undefined, img, { fast: true }), { question: q }); }
       catch (e) { await copyText(prompt, "AI 请求失败，prompt 已复制。"); body.textContent = `请求没有成功（${e.message.slice(0, 80)}）。prompt 已复制。`; }
     }
     // Typeset $...$ and $$...$$ in AI answers with KaTeX, loaded the first time it is needed.
@@ -4412,7 +4421,7 @@ ${chunk.map((p, i) => `[${i + 1}] ${p.text}`).join("\n\n")}`;
     }
     async function startInterview() {
       if (!pdfDoc) return;
-      const c = state.card;
+      const pid = paper?.id, st = state, c = state.card;
       const prompt = `你是论文《${paper?.title || ""}》的作者，也是研究室的老师。一位想来读研的学生读完这篇论文，正在和你面谈。请提出 5 个你在面谈里会问的问题，由浅入深：
 1. 这篇研究要解决什么问题；
 2. 方法里的一个关键设计，为什么这样做；
@@ -4432,13 +4441,13 @@ ${await paperText(40000)}`;
       try {
         const out = parseJson(await callAi(prompt, `You are the paper's author interviewing a prospective student. Reply with JSON only, in ${lang().en}.`));
         if (!out?.questions?.length) throw new Error("没有拿到题目");
-        state.interview = { questions: out.questions.slice(0, 6), answers: [], feedback: [], lang: lang().code };
-        save(); renderInterview();
+        st.interview = { questions: out.questions.slice(0, 6), answers: [], feedback: [], lang: lang().code };
+        putState(pid, st); renderInterview();
       } catch (e) { showToast(`没成功：${e.message.slice(0, 60)}`); renderInterview(); }
     }
     async function answerInterview(i, answer, btn) {
       if (!answer) { showToast("先写下你的回答。"); return; }
-      const iv = ivState();
+      const pid = paper?.id, st = state, iv = ivState();
       const prompt = `你是论文《${paper?.title || ""}》的作者，在面谈一位想来读研的学生。
 
 你的问题：${iv.questions[i]}
@@ -4458,8 +4467,9 @@ ${await paperText(30000)}`;
       try {
         const out = parseJson(await callAi(prompt, `You are the paper's author giving feedback. Reply with JSON only, in ${lang().en}.`));
         if (!out) throw new Error("没有拿到点评");
-        iv.answers[i] = answer; iv.feedback[i] = out;
-        save(); renderInterview();
+        const now = st.interview;   // another tab may have replaced the round meanwhile
+        if (now?.questions[i] === iv.questions[i]) { now.answers[i] = answer; now.feedback[i] = out; }
+        putState(pid, st); renderInterview();
       } catch (e) { showToast(`没成功：${e.message.slice(0, 60)}`); btn.textContent = "提交回答"; btn.disabled = false; }
     }
 
@@ -4534,6 +4544,7 @@ ${notes}`;
     async function checkSpoken() {
       const text = $("spokenText").value.trim();
       if (text.length < 20) { showToast("先讲几句，再对照原文。"); return; }
+      const pid = paper?.id, st = state;
       const prompt = `一位学生读完论文《${paper?.title || ""}》后，口头把它讲了一遍（下面是语音转写，可能有口语和识别错误，请忽略这些）。请像面谈老师一样对照原文检查他讲得全不全、对不对。
 
 逐项判断（ok／missing／wrong）并各给一句${lang().name}提示，提示只说缺什么、去哪一节看，不写出答案：
@@ -4554,8 +4565,8 @@ ${await paperText(50000)}`;
       try {
         const out = parseJson(await callAi(prompt, `You check a spoken retelling against the paper. Reply with JSON only, in ${lang().en}.`));
         if (!out) throw new Error("没有拿到可读的结果");
-        state.spoken = { text, feedback: out, at: Date.now() };
-        save(); renderSpoken();
+        st.spoken = { text, feedback: out, at: Date.now() };
+        putState(pid, st); renderSpoken();
         $("spokenStatus").textContent = "";
       } catch (e) { $("spokenStatus").textContent = `没成功（${e.message.slice(0, 60)}）。`; }
     }
@@ -4668,6 +4679,7 @@ ${await paperText(50000)}`;
 
     // ---------- follow-up questions on an AI answer ----------
     async function askFollowup(parent, question, card) {
+      const pid = paper?.id, st = state;
       const body = el("div", "quiet", "AI 思考中…");
       card.append(body);
       const pageText = await pageTextOf(parent.page);
@@ -4686,7 +4698,8 @@ ${pageText.slice(0, 3000)}`;
       try {
         const answer = await callAi(prompt);
         const a = { id: uid(), kind: "ai", page: parent.page, rects: parent.rects, quote: "", question, text: answer, parentId: parent.id, created: new Date().toISOString() };
-        state.annotations.push(a); save(); renderMargin(parent.page);
+        st.annotations.push(a); putState(pid, st);
+        if (paper?.id === pid) renderMargin(parent.page);
       } catch (e) { body.textContent = `没成功：${e.message.slice(0, 60)}`; }
     }
 
@@ -4737,7 +4750,7 @@ ${pageText.slice(0, 3000)}`;
     // ---------- academic phrases worth keeping ----------
     async function extractPhrases() {
       if (!pdfDoc) return;
-      const ja = lang().code === "ja";
+      const pid = paper?.id, st = state, ja = lang().code === "ja";
       const prompt = `从论文《${paper?.title || ""}》里挑出 8 个在学术写作和面谈里可以反复使用的英文表达（句式或搭配，如 "we hypothesized that …"、"a dose-dependent association between … and …"），要原文里真的出现过的。
 每条给：en（原文表达，可截成短语）、use（一句${lang().name}说明什么时候用）、say（${ja ? "面谈时对应的日语说法，です・ます体" : `用${lang().name}怎么说`}）。
 只输出 JSON：{"phrases":[{"en":"","use":"","say":""}]}
@@ -4749,7 +4762,7 @@ ${await paperText(40000)}`;
       try {
         const out = parseJson(await callAi(prompt, `Reply with JSON only. Explanations in ${lang().en}.`));
         if (!out?.phrases) throw new Error("没有拿到结果");
-        state.phrases = out.phrases.slice(0, 10); save(); renderPhrases();
+        st.phrases = out.phrases.slice(0, 10); putState(pid, st); renderPhrases();
       } catch (e) { showToast(`没成功：${e.message.slice(0, 60)}`); }
       finally { $("phraseBtn").textContent = state.phrases?.length ? "重新挑" : "挑出表达"; }
     }
@@ -5678,7 +5691,7 @@ ${await paperText(50000)}`;
     $("pbPages").addEventListener("input", () => { purpose().pages = $("pbPages").value; save(); });
     $("pbGoSkel").addEventListener("click", () => { setPass("skeleton"); setTimeout(() => $("purposeQ").focus(), 120); if (window.innerWidth <= 900) document.body.classList.add("rail-open"); });
     $("pbCheck").addEventListener("click", async () => {
-      const p = purpose();
+      const pid = paper?.id, st = state, p = purpose();
       if (!p.answer?.trim()) { showToast("先用自己的话写下回答。"); return; }
       const prompt = `一位读者读论文前写了一个想弄明白的问题，读完用自己的话回答了。请对照论文原文检查这个回答。
 
@@ -5703,7 +5716,7 @@ ${await paperText(60000)}`;
         const out = await askAi(prompt, `You check a reader's own answer against the paper. Reply with JSON only. Write in ${lang().en}.`);
         if (!out) { $("pbStatus").textContent = ""; return; }
         const j = parseJson(out); if (!j) throw new Error("没有拿到可读的结果");
-        p.feedback = j; save(); renderPurposeBack(); $("pbStatus").textContent = "";
+        p.feedback = j; putState(pid, st); renderPurposeBack(); $("pbStatus").textContent = "";
       } catch (e) { $("pbStatus").textContent = `没成功（${e.message.slice(0, 60)}）`; }
     });
 
@@ -6137,12 +6150,12 @@ ${await paperText(50000)}`;
     }
     async function makeDraft(kind) {
       if (!pdfDoc) return;
+      const pid = paper?.id, st = state;
       const prompt = await draftPrompt(kind);
       const btns = $("draftKinds").querySelectorAll("button");
       btns.forEach((b) => { b.disabled = true; });
       $("draftStatus").textContent = "AI 正在写草稿…";
       try {
-        const pid = paper?.id, st = state;
         const out = await askAi(prompt, `You draft material for the reader to edit. Reply with JSON only. Write "text" and "head" in ${lang().en}; copy "quotes" verbatim from the paper.`);
         if (!out) return;
         const parts = claimParts(out);

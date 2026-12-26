@@ -84,7 +84,7 @@ test("a draft that arrives after the paper was reopened keeps newer notes", asyn
 test("late AI answers go to the paper they were asked about", async () => {
   const p = await app.profileWith(seed({ [paperKey("b")]: { pass: "read", v8: true, startedAt: 1, card: { one: "B's own", method: "", limit: "", ask: "" } } })), t = await p.tab();
   await t.run(async () => {
-    $("key_openai").value = "k"; paperText = async () => "";
+    $("key_openai").value = "k"; paperText = pageTextOf = async () => "";
     const during = async (reply, start) => {
       await openPaper("a"); pdfDoc = { numPages: 1 };
       let done; callAi = () => new Promise((r) => { done = r; });
