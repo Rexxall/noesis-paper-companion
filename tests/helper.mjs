@@ -1,5 +1,5 @@
 // Runs index.html in a real headless Chromium over the DevTools protocol. No packages needed.
-// Run with: node --test tests/   (set CHROME_PATH if no browser is found)
+// Run with: node --test --test-concurrency=1 tests/*.test.mjs   (set CHROME_PATH if no browser is found)
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
@@ -93,9 +93,11 @@ export async function start() {
     return { tab, read: (key) => seeder.run((k) => JSON.parse(localStorage.getItem(k)), key), readRaw: (key) => seeder.run((k) => localStorage.getItem(k), key), dispose: () => send("Target.disposeBrowserContext", { browserContextId }) };
   }
   async function stop() {
-    await send("Browser.close").catch(() => {});
-    ws.close(); server.close();
-    if (proc.exitCode == null) await new Promise((r) => { proc.once("exit", r); setTimeout(() => { proc.kill("SIGKILL"); r(); }, 3000); });
+    const gone = proc.exitCode == null ? new Promise((r) => proc.once("exit", r)) : null;
+    send("Browser.close").catch(() => {});   // the socket may close before it answers
+    const force = setTimeout(() => proc.kill("SIGKILL"), 5000);
+    await gone; clearTimeout(force);
+    ws.close(); server.closeAllConnections(); server.close();
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
   return { profileWith, stop };
