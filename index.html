@@ -2917,12 +2917,12 @@ ${pageText.slice(0, 3500)}
       const term = cleanSelection(raw).replace(/^[^\w]+|[^\w)]+$/g, "").slice(0, 80);
       if (term.length < 2) return;
       if (state.terms.some((t) => t.term.toLowerCase() === term.toLowerCase())) { showToast("这个术语已经记过了。"); return; }
-      const t = { id: uid(), term, meaning: "", created: new Date().toISOString() };
+      const pid = paper?.id, st = state, t = { id: uid(), term, meaning: "", created: new Date().toISOString() };
       state.terms.unshift(t);
       save(); buildTermRegex(); renderTerms(); await rebuildTextLayers();
       showToast(`已记成术语，全文 ${countTerm(term)} 处已标出。`);
       const result = await machineTranslate(term);
-      if (!t.meaning && result.main) { t.meaning = result.main; save(); renderTerms(); }
+      if (!t.meaning && result.main) { t.meaning = result.main; putState(pid, st); renderTerms(); }
     }
     function countTerm(term) {
       const re = new RegExp(`\\b${escRe(term)}(?:s|es)?\\b`, "gi");
