@@ -2505,9 +2505,10 @@
       if (a.quote) card.append(el("div", "quote", a.quote));
       if (ins && !a.text) card.append(el("div", "text ins-title", ins.title));
       const acts = el("div", "acts");
+      if (a.parts && a.text !== claimsText(a.parts)) setClaimsText(a, a.text);   // edited in an older version, which kept showing the unedited list
       if (a.text) {
         const text = el("div", "text");
-        if (a.parts) text.append(claimList(a.parts, () => { a.text = allClaims(a.parts).map((i) => `- ${i.text}`).join("\n"); save(); }, { edit: false, ready: () => layoutMargin(a.page) }));
+        if (a.parts) text.append(claimList(a.parts, () => { a.text = claimsText(a.parts); save(); }, { edit: false, ready: () => layoutMargin(a.page) }));
         else text.innerHTML = mdLite(a.text);
         card.append(text);
         typesetMath(text);
@@ -2551,6 +2552,16 @@
     }
     function lightUp(id, on) { document.querySelectorAll(`.hl-layer div[data-id="${id}"]`).forEach((d) => d.classList.toggle("lit", on)); }
 
+    // Editing a checked answer as text: each line goes back to its statement, and a changed one has to be checked
+    // again. If the lines no longer match the statements, the reader's text stands on its own.
+    const claimsText = (parts) => allClaims(parts).map((i) => `- ${i.text}`).join("\n");
+    function setClaimsText(a, text) {
+      const items = allClaims(a.parts), rows = String(text || "").split("\n");
+      a.text = text;
+      if (rows.length !== items.length || !rows.every((r) => /^- \s*\S/.test(r))) { delete a.parts; return; }
+      items.forEach((i, k) => { const v = rows[k].slice(2).trim(); if (v !== i.text) { i.text = v; i.checked = false; i.src = undefined; } });
+      a.text = claimsText(a.parts);
+    }
     function editNote(card, a) {
       const box = document.createElement("textarea");
       box.rows = 4; box.value = a.text || "";
@@ -2558,7 +2569,8 @@
       if (old) old.replaceWith(box); else card.querySelector(".acts").before(box);
       box.focus();
       box.addEventListener("blur", () => {
-        a.text = box.value.trim();
+        const v = box.value.trim();
+        if (!a.parts) a.text = v; else if (v !== a.text) setClaimsText(a, v);
         if (a.kind === "highlight" && a.text) a.kind = "note";
         save(); renderMargin(a.page); drawHighlights(a.page);
         $("notePop").style.display = "none";
