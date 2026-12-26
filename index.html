@@ -5287,8 +5287,28 @@ ${pk.letter?.body ? `<h2>首联信草稿</h2><div class="letter">${esc(pk.letter
       questions: "面谈问题", methods: "可借的方法", slides: "组会幻灯", clinic: "临床判断"
     };
     const RATINGS = { known: "懂", unsure: "不确定", unknown: "不懂" };
-    const concepts = () => readJson(CONCEPTS_KEY, []);
-    const kpack = () => readJson(KPACK_KEY, null);
+    // Packs are written by hand or by other programs. A field of the wrong type must not stop the page from starting,
+    // so everything is brought into shape on the way in and again when read back.
+    const PACK_TEXT = new Set(["name", "background", "research_question", "profile_text", "id", "lab", "event", "date", "note", "title", "arxiv", "doi", "pdf_url", "target", "why", "question", "purpose", "term", "quote", "explain", "source", "status", "from", "updated", "created", "imported"]);
+    const packItem = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => !PACK_TEXT.has(k) || typeof v === "string" ? [k, v] : [k, typeof v === "number" ? String(v) : ""]));
+    const packList = (x) => (Array.isArray(x) ? x : []).filter(isObj).map(packItem);
+    const textList = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]).filter((v) => typeof v === "string" || typeof v === "number").map(String);
+    function cleanPack(pk) {
+      if (!isObj(pk)) return null;
+      const when = (v) => { if (typeof v !== "number") return v; const d = new Date(v < 1e11 ? v * 1000 : v); return isNaN(d) ? "" : d.toISOString(); };
+      const out = packItem({ ...pk, created: when(pk.created), imported: when(pk.imported) });
+      if (pk.reader != null) {
+        out.reader = isObj(pk.reader) ? packItem(pk.reader) : {};
+        ["goals", "strengths"].forEach((k) => { if (out.reader[k] != null) out.reader[k] = textList(out.reader[k]); });
+      }
+      if (pk.targets != null) out.targets = packList(pk.targets);
+      if (pk.papers != null) out.papers = packList(pk.papers).map((p) => p.gaps == null ? p : { ...p, gaps: packList(p.gaps) });
+      if (pk.concepts != null) out.concepts = cleanConcepts(pk.concepts);
+      return out;
+    }
+    const cleanConcepts = (list) => packList(list).filter((c) => c.term).map((c) => ({ ...c, aliases: textList(c.aliases) }));
+    const concepts = () => cleanConcepts(readJson(CONCEPTS_KEY, []));
+    const kpack = () => cleanPack(readJson(KPACK_KEY, null));
     const termKey = (t) => String(t || "").toLowerCase().replace(/[\s\-–_]+/g, " ").trim();
     function conceptOf(term) {
       // Plurals count as the same concept ("false negative rates" = "false negative rate").
@@ -6177,6 +6197,7 @@ ${await paperText(50000)}`;
     // ---------- knowledge pack: written by Claude Code from the reader's own notes ----------
     function importPack(obj) {
       if (!obj || !obj.noesis_pack) { showToast("这个文件不是 Noesis 知识包（缺 noesis_pack 字段）。"); return false; }
+      obj = cleanPack(obj);
       const prev = kpack() || {};
       const papersBy = new Map((prev.papers || []).map((x) => [x.arxiv || x.doi || norm(x.title || ""), x]));
       (obj.papers || []).forEach((x) => papersBy.set(x.arxiv || x.doi || norm(x.title || ""), x));
@@ -6197,7 +6218,8 @@ ${await paperText(50000)}`;
       if (obj.reader?.profile_text) { localStorage.setItem(PROFILE_KEY, obj.reader.profile_text); $("myProfile").value = obj.reader.profile_text; }
       let newPapers = 0;
       (obj.papers || []).forEach((x) => {
-        const e = x.arxiv ? parseSource(String(x.arxiv)) : x.pdf_url ? parseSource(x.pdf_url) : null;
+        let e = null;
+        try { e = x.arxiv ? parseSource(x.arxiv) : x.pdf_url ? parseSource(x.pdf_url) : null; } catch {}   // not a usable link
         if (!e) return;
         e.title = x.title || e.title;
         if (x.target) e.meta = `${e.meta} · ${x.target}`;
