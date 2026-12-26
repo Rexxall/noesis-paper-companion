@@ -1737,8 +1737,50 @@
     function readJson(key, fallback) {
       try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
     }
-    function writeJson(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch { showToast("浏览器存储已满或不可用，这次的修改没有保存。"); }
+    function readRaw(key) { try { return localStorage.getItem(key); } catch { return null; } }
+    function writeRaw(key, text) {
+      try { localStorage.setItem(key, text); return true; } catch { showToast("浏览器存储已满或不可用，这次的修改没有保存。"); return false; }
+    }
+    function writeJson(key, value) { return writeRaw(key, JSON.stringify(value)); }
+
+    // ---------- two tabs, one store ----------
+    // Each tab keeps its own copy in memory, so a save first takes in whatever another tab wrote since this
+    // copy was last in step: `base` is that common version, `mine` is changed in place, `theirs` is the stored one.
+    // An edit beats a deletion; when both sides changed the same field, the save that comes last wins.
+    const sameJson = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+    const itemKey = (x) => !isObj(x) ? null : x.id != null ? `i${x.id}` : x.at != null ? `a${JSON.stringify([x.at, x.paper, x.page, x.cross, x.cite])}` : null;
+    const VIEW_FIELDS = new Set(["pass", "transOn", "transMode", "transAuto", "draftOn", "skimShow", "lastPos", "view", "showSetup", "picks"]);   // each tab keeps its own
+    const WHOLE_FIELDS = new Set(["interview", "spoken", "checks", "conflicts", "draft", "cols"]);   // parts only make sense together
+    const SUM_FIELDS = new Set(["time", "dwell"]);
+    function merge3(base, mine, theirs, key) {
+      if (sameJson(mine, theirs) || sameJson(theirs, base)) return mine;
+      if (VIEW_FIELDS.has(key) && mine !== undefined) return mine;
+      if (!WHOLE_FIELDS.has(key)) {
+        if (isObj(mine) && isObj(theirs)) {
+          const b = isObj(base) ? base : {};
+          new Set([...Object.keys(mine), ...Object.keys(theirs)]).forEach((k) => {
+            const v = SUM_FIELDS.has(key) ? (mine[k] || 0) + (theirs[k] || 0) - (b[k] || 0) : merge3(b[k], mine[k], theirs[k], k);
+            if (v === undefined) delete mine[k]; else mine[k] = v;
+          });
+          return mine;
+        }
+        if (Array.isArray(mine) && Array.isArray(theirs)) {
+          const all = [...mine, ...theirs], b = Array.isArray(base) ? base : [];
+          const keyFn = all.every((x) => itemKey(x)) ? itemKey : all.every((x) => typeof x !== "object") ? (x) => x : null;
+          if (keyFn) return mergeList(b, mine, theirs, keyFn);
+        }
+      }
+      return sameJson(mine, base) ? theirs : mine;
+    }
+    function mergeList(base, mine, theirs, keyFn = itemKey) {
+      const b = new Map(base.map((x) => [keyFn(x), x])), t = new Map(theirs.map((x) => [keyFn(x), x])), m = new Set(mine.map(keyFn));
+      const out = mine.filter((x) => { const k = keyFn(x); return t.has(k) || !b.has(k) || !sameJson(x, b.get(k)); })
+        .map((x) => { const k = keyFn(x); return t.has(k) ? merge3(b.get(k), x, t.get(k)) : x; });
+      const extra = theirs.filter((x) => { const k = keyFn(x); return !m.has(k) && (!b.has(k) || !sameJson(x, b.get(k))); });
+      const first = theirs.findIndex((x) => m.has(keyFn(x)));   // lists that grow at the front keep doing so
+      mine.splice(0, mine.length, ...extra.filter((x) => theirs.indexOf(x) < first), ...out, ...extra.filter((x) => theirs.indexOf(x) >= first));
+      return mine;
     }
     function showToast(text) {
       const t = $("toast");
@@ -1778,15 +1820,40 @@
       return { pass: "read", skeleton: { answer: "", checks: {} }, sectionsDone: [], annotations: [], terms: [],
         recap: { q1: "", q2: "", q3: "" }, feedback: {}, card: { one: "", method: "", limit: "", ask: "" } };
     }
+    // "busy" marks a paragraph being rewritten right now. It is never stored, and one left over from an older
+    // version only costs an empty placeholder, not text that was already there.
+    function dropBusy(st) {
+      if (Array.isArray(st.annotations)) st.annotations = st.annotations.filter((a) => a && (!a.busy || a.text)).map(({ busy, ...a }) => a);
+      return st;
+    }
+    const inStep = new WeakMap();   // state -> the stored text it was last in step with
+    function pullState(id, st) {
+      const raw = readRaw(stateKey(id)), was = inStep.get(st);
+      if (!raw || raw === was) return false;
+      try { merge3({ ...blankState(), ...(was ? dropBusy(JSON.parse(was)) : {}) }, st, { ...blankState(), ...dropBusy(JSON.parse(raw)) }); } catch { return false; }
+      inStep.set(st, raw);
+      return true;
+    }
+    // Every write of a paper's record goes through here, whichever paper is open by then.
+    function putState(id, st) {
+      // The paper was deleted while this was waiting: don't bring its record back.
+      if (inStep.has(st) && paper?.id !== id && readRaw(stateKey(id)) == null) return;
+      pullState(id, st);
+      const raw = JSON.stringify(dropBusy({ ...st }));
+      if (writeRaw(stateKey(id), raw)) inStep.set(st, raw);
+      if (paper?.id === id && state && state !== st) pullState(id, state);
+    }
     // Version 2 kept five note lines and plain term cards; carry them over without deleting the old copies.
     function loadState(id) {
-      const saved = readJson(stateKey(id), null);
+      const raw = readRaw(stateKey(id)), saved = readJson(stateKey(id), null);
       if (saved) {
         if (!saved.startedAt) saved.startedAt = Date.now();
-        if (saved.annotations) saved.annotations = saved.annotations.filter((a) => !a.busy);
+        dropBusy(saved);
         // The skeleton pass no longer stands in front of the paper: papers left there open in the read pass once.
         if (!saved.v8) { if (saved.pass === "skeleton") saved.pass = "read"; saved.v8 = true; }
-        return { ...blankState(), ...saved };
+        const st = { ...blankState(), ...saved };
+        inStep.set(st, raw);
+        return st;
       }
       const s = blankState();
       s.startedAt = Date.now();
@@ -1800,7 +1867,7 @@
       readJson(oldTermsKey(id), []).forEach((t) => { if (t.text) s.terms.push({ id: uid(), term: t.text.slice(0, 80), meaning: "", created: t.created || new Date().toISOString() }); });
       return s;
     }
-    function save() { if (paper && state) writeJson(stateKey(paper.id), state); }
+    function save() { if (paper && state) putState(paper.id, state); }
 
     // ---------- library ----------
     function library() { return readJson(LIB_KEY, []); }
@@ -2350,7 +2417,7 @@
       const top = Math.max(0, Math.round((read.scrollTop + 40 - wrap.offsetTop) / scale));
       const target = state, id = paper?.id;
       clearTimeout(posTimer);
-      posTimer = setTimeout(() => { target.lastPos = { page: n, top }; if (id) writeJson(stateKey(id), target); }, 800);
+      posTimer = setTimeout(() => { target.lastPos = { page: n, top }; if (id) putState(id, target); }, 800);
     }
     read.addEventListener("scroll", () => {
       if (scrollQueued) return;
@@ -2570,10 +2637,11 @@
     function keepFor(pid, st, a) {
       if (paper?.id === pid) {
         // Same paper, but reopened meanwhile: its record was reloaded, so carry the note over by id.
-        if (state !== st && a) { const i = state.annotations.findIndex((x) => x.id === a.id); i >= 0 ? state.annotations[i] = a : state.annotations.push(a); }
+        if (state !== st && !a) { putState(pid, st); return true; }
+        if (state !== st) { const i = state.annotations.findIndex((x) => x.id === a.id); i >= 0 ? state.annotations[i] = a : state.annotations.push(a); }
         save(); return true;
       }
-      writeJson(stateKey(pid), st); return false;
+      putState(pid, st); return false;
     }
     function addAnnotation(kind, text, extra = {}) {
       if (!pending) return null;
@@ -2815,7 +2883,7 @@ ${pageText.slice(0, 3500)}
         const extra = { question: question || (region ? "解释这块" : "解释这段") };
         if (paper?.id !== pid) {
           st.annotations.push({ id: uid(), kind: "ai", page: pend.page, rects: pend.rects, quote: pend.quote || (pend.region ? "（框选区域）" : ""), region: !!pend.region, text: answer, ...extra, created: new Date().toISOString() });
-          writeJson(stateKey(pid), st);
+          putState(pid, st);
           return;
         }
         const now = pending; pending = pend; addAnnotation("ai", answer, extra); pending = now;
@@ -3171,7 +3239,7 @@ ${pageText.slice(0, 3500)}
         const parts = claimParts(out), text = parts ? allClaims(parts).map((i) => `- ${i.text}`).join("\n") : out, extra = { question: q, ...(parts ? { parts } : {}) };
         if (paper?.id !== pid) {
           st.annotations.push({ id: uid(), kind: "ai", page, rects: [], y: 0, quote: "", text, ...extra, created: new Date().toISOString() });
-          writeJson(stateKey(pid), st); return;
+          putState(pid, st); return;
         }
         addPinned(text, extra); $("askPaper").value = ""; showToast("回答已贴在当前页旁边。");
       }
@@ -5400,7 +5468,7 @@ ${await paperText(50000)}`;
         finally { if (paper?.id === pid) renderGapButton(); }
         // Switched papers while waiting: the answer can only be anchored in its own paper's text,
         // which is no longer loaded. Drop it and let the next opening of that paper ask again.
-        if (paper?.id !== pid) { st.autoGap = false; writeJson(stateKey(pid), st); return; }
+        if (paper?.id !== pid) { st.autoGap = false; putState(pid, st); return; }
       }
       const { found, missed } = anchorGaps(raw, pp);
       state.gaps = found;
@@ -6081,7 +6149,7 @@ ${await paperText(50000)}`;
         // A late answer stays with the paper it was asked about.
         st.drafts = st.drafts || {};
         st.drafts[kind] = { ...(parts ? { parts } : { text: out.trim() }), at: Date.now(), edited: false };
-        st.draftOn = kind; writeJson(stateKey(pid), st);
+        st.draftOn = kind; putState(pid, st);
         if (!parts) showToast("AI 没按条目回答，这份没法逐条对照原文。");
       } catch (e) { showToast(`没成功：${e.message.slice(0, 60)}`); }
       finally { $("draftStatus").textContent = ""; btns.forEach((b) => { b.disabled = false; }); renderDrafts(); }
@@ -6220,8 +6288,22 @@ ${await paperText(50000)}`;
     const KIND_NAME = Object.fromEntries(INS_KINDS.map(([k, , s]) => [k, s]));
     const KIND_LONG = Object.fromEntries(INS_KINDS.map(([k, l]) => [k, l]));
     let insCache = null;
-    const insights = () => insCache || (insCache = readJson(INS_KEY, []).filter((i) => i && i.id && KIND_NAME[i.kind]));
-    function saveInsights(list) { insCache = list; insRegex = undefined; writeJson(INS_KEY, list); renderInsights(); }
+    let insRaw = null;   // the stored text insCache was last in step with
+    const parseInsights = (raw) => { try { return JSON.parse(raw || "[]").filter((i) => i && i.id && KIND_NAME[i.kind]); } catch { return []; } };
+    const insights = () => insCache || (insCache = parseInsights(insRaw = readRaw(INS_KEY)));
+    function pullInsights() {
+      const raw = readRaw(INS_KEY);
+      if (!insCache || !raw || raw === insRaw) return false;
+      mergeList(parseInsights(insRaw), insCache, parseInsights(raw));
+      insRaw = raw; insRegex = undefined;
+      return true;
+    }
+    function saveInsights(list) {
+      insights(); insCache = list; pullInsights(); insRegex = undefined;
+      const raw = JSON.stringify(list);
+      if (writeRaw(INS_KEY, raw)) insRaw = raw;
+      renderInsights();
+    }
     const nudgeOn = () => localStorage.getItem(NUDGE_KEY) !== "0";
     const sessionStart = new Date().toISOString();
     function paperShort(p) {
@@ -7021,6 +7103,24 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
     } else if (library().length) openPaper(library().some((p) => p.id === startId) ? startId : library()[0].id);
     else showStart();
 
+    // Another tab saved: take its changes in and redraw what is on screen, leaving alone any box being typed in.
+    window.addEventListener("storage", (e) => {
+      if (e.key === INS_KEY && pullInsights() && !$("insList").contains(document.activeElement)) renderInsights();
+      if (!paper || !state || e.key !== stateKey(paper.id)) return;
+      const face = () => JSON.stringify({ ...state, time: 0, dwell: 0, lastPos: 0 }), before = face();
+      if (!pullState(paper.id, state) || face() === before) return;
+      const typing = document.activeElement, idle = (id) => !$(id).contains(typing);
+      if (idle("skelAnswer")) $("skelAnswer").value = state.skeleton.answer || "";
+      document.querySelectorAll("[data-recap]").forEach((x) => { if (x !== typing) x.value = state.recap[x.dataset.recap] || ""; });
+      document.querySelectorAll("[data-card]").forEach((x) => { if (x !== typing) x.value = state.card[x.dataset.card] || ""; });
+      if (idle("purposeQ") && idle("qLine") && idle("purposeGuess")) renderPurpose();
+      if (idle("draftOut")) renderDrafts();
+      if (idle("termList")) renderTerms();
+      renderFeedback(); renderProgress(); renderGaps(); buildTermRegex();
+      if (state.pass === "recap") renderKept();
+      if (pdfDoc) for (const n of rendered.keys()) { drawHighlights(n); if (!wrapOf(n)?.querySelector(".margin textarea, .margin input")) renderMargin(n); }
+    });
+
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => { navigator.serviceWorker.register("./service-worker.js").catch(() => {}); });
     }
@@ -7069,8 +7169,25 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       let saveTimer = null;
 
       const blank = () => ({ q: "", kw: "", docs: [], passages: {}, order: [], cands: {}, claim: "", cols: ["做法", "结果"], cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, view: "stream", picks: [] });
-      const load = () => { S = { ...blank(), ...readJson(XP_KEY, {}) }; if (!S.xid) S.xid = `q${uid()}`; };
-      const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { writeJson(XP_KEY, S); syncLayer(); }, 250); };
+      let xpRaw = null, xpKept = "";   // the stored session, and this tab's copy, when they were last in step
+      const load = () => {
+        xpRaw = readRaw(XP_KEY); S = { ...blank(), ...readJson(XP_KEY, {}) };
+        const known = !!S.xid; if (!known) S.xid = `q${uid()}`;
+        for (const p of Object.values(S.passages)) { delete p.plainWait; if (p.tr === "…") p.tr = ""; }   // a request cut off by closing the page
+        xpKept = known ? JSON.stringify(S) : "";
+      };
+      // A tab that changed nothing never writes its old copy back; changes to the same question are merged.
+      function putXp() {
+        const raw = readRaw(XP_KEY);
+        if (JSON.stringify(S) === xpKept) { if (raw !== xpRaw) load(); return; }
+        if (raw && raw !== xpRaw) {
+          try { const theirs = { ...blank(), ...JSON.parse(raw) }; if (theirs.xid === S.xid) merge3({ ...blank(), ...JSON.parse(xpRaw || "{}") }, S, theirs); } catch {}
+        }
+        const next = JSON.stringify(S);
+        if (writeRaw(XP_KEY, next)) { xpRaw = next; xpKept = next; }
+      }
+      window.addEventListener("storage", (e) => { if (e.key === XP_KEY && S && xp.hidden && JSON.stringify(S) === xpKept) load(); });
+      const persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { putXp(); syncLayer(); }, 250); };
       // The question, the claim and every judged passage also live in the insight store (one layer):
       // single-paper reading brings them back as echoes, and the drawer lists them with the other insights.
       function syncLayer() {
@@ -7082,7 +7199,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
               stance: p.v === "s" ? "sup" : "con", at: p.vAt || "" };
           });
           const i = upsertCrossInsight({ xid: S.xid, adopt: S.adopt, q: S.q, claim: S.claim, kw: keywords(), sources });
-          if (i && S.adopt) { delete S.adopt; writeJson(XP_KEY, S); }
+          if (i && S.adopt) { delete S.adopt; putXp(); }
         } catch (e) { console.debug("layer sync skipped", e); }
       }
       const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -8249,7 +8366,7 @@ ${text.slice(0, 2400)}
       }
 
       function newQuestion(q) {
-        clearTimeout(saveTimer); writeJson(XP_KEY, S); syncLayer();   // the old question is kept in the insight store first
+        clearTimeout(saveTimer); putXp(); syncLayer();   // the old question is kept in the insight store first
         $("xpGate").classList.add("hidden");
         Object.assign(S, { q, passages: {}, order: [], cands: {}, claim: "", cells: {}, checks: null, conflicts: [], searched: false, showSetup: true, picks: [], draft: null, xid: `q${uid()}` });
         delete S.adopt;
@@ -8266,7 +8383,7 @@ ${text.slice(0, 2400)}
         if (!S.q) $("xpQ").focus();
         if (localStorage.getItem(XP_DRAFT_KEY) === "1") draftAnswer();
       }
-      function closeXp() { closeEditor(); xp.hidden = true; document.body.classList.remove("xp-on"); clearTimeout(saveTimer); writeJson(XP_KEY, S); syncLayer(); }
+      function closeXp() { closeEditor(); xp.hidden = true; document.body.classList.remove("xp-on"); clearTimeout(saveTimer); putXp(); syncLayer(); }
       // From the drawer: an open question becomes the cross-paper question (or brings its session back);
       // a cross-paper source opens here, on its passage, when that question is still the current one.
       function askXp(ins) {
@@ -8276,7 +8393,7 @@ ${text.slice(0, 2400)}
         const busyQ = S.q.trim() && (S.searched || shown().some((p) => p.v) || S.claim.trim());
         if (busyQ && S.q.trim() !== ins.title.trim() && !confirm(`把跨篇问题换成「${ins.title}」？现在这一题的判断和结论已经存在理解里。`)) return;
         if (busyQ) newQuestion(ins.title); else S.q = ins.title;
-        S.adopt = ins.id; writeJson(XP_KEY, S);
+        S.adopt = ins.id; putXp();
         openXp();
       }
       function showSrc(src) {
