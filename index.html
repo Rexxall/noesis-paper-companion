@@ -691,7 +691,26 @@
     .purpose textarea, .purpose-back textarea { overflow:hidden; resize:none; }
     .draft-kinds { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
     .draft-out textarea { margin-top:10px; font-size:13px; line-height:1.65; min-height:220px; }
-    .draft-out .meta { display:flex; gap:10px; align-items:center; margin-top:6px; font-size:11.5px; color:var(--mute); }
+    .claims-sum { margin:10px 0 4px; font-size:12.5px; color:var(--ink2); }
+    .claim-wrote { color:var(--ink2); }
+    .claims-head { margin:18px 0 2px; font-size:13px; font-weight:600; color:var(--ink); }
+    .claim { padding:10px 0 8px; font-size:13.5px; line-height:1.65; }
+    .claim + .claim { box-shadow:inset 0 1px 0 var(--hair); }
+    .claim-text { color:var(--ink); border-radius:6px; }
+    .claim-text[contenteditable]:focus { outline:2px solid var(--accent); outline-offset:3px; }
+    .claim-src { display:grid; gap:5px; margin-top:5px; font-size:12.5px; line-height:1.6; color:var(--ink2); }
+    .claim-quote { overflow-wrap:anywhere; }
+    .claim-quote.gone { text-decoration:line-through; text-decoration-color:var(--mute); }
+    .claim-src mark { background:var(--mark); color:inherit; border-radius:2px; padding:0 1px; }
+    .claim-src .link { padding:3px 4px; }
+    .claim-flag { color:var(--warn); font-weight:600; margin-right:6px; }
+    .claim-flag.soft { color:var(--ink2); font-weight:400; }
+    .claim-acts { display:flex; gap:6px; margin:4px 0 0 -8px; }
+    .claim-acts button { font-size:12px; color:var(--ink2); padding:4px 8px; border-radius:7px; }
+    @media (hover: hover) and (pointer: fine) { .claim-acts button:hover { background:var(--hover); } }
+    .claim-acts .claim-ok[aria-pressed="true"] { color:var(--ok); font-weight:600; }
+    .src-band { position:absolute; background:var(--mark); mix-blend-mode:multiply; border-radius:2px; pointer-events:none; }
+    .draft-out .meta { flex-wrap:wrap; display:flex; gap:10px; align-items:center; margin-top:6px; font-size:11.5px; color:var(--mute); }
 
     /* Drawer: “我” pane */
     .drop { border:1.5px dashed var(--line); border-radius:14px; padding:14px; text-align:center; font-size:12.5px; color:var(--ink2); line-height:1.7; transition:border-color .15s, background .15s; }
@@ -1630,8 +1649,9 @@
       try { const v = localStorage.getItem(UI_LANG_KEY); if (v === "zh" || v === "en") return v; } catch {}
       return (navigator.languages || [navigator.language || ""]).some((l) => /^zh/i.test(l)) ? "zh" : "en";
     })();
-    const UI_EN = {"目录": "Contents", "点一下可以改标题": "Click to edit the title", "阅读阶段": "Reading stage", "看骨架：摘要、图、结论": "Skim the skeleton: abstract, figures, conclusion", "骨架": "Skeleton", "读明白：批注、术语、翻译": "Understand it: notes, terms, translation", "精读": "Close read", "读完：三句话、存成笔记（R）": "Done: three sentences, save notes (R)", "读完": "Done", "搜索（⌘F）": "Search (⌘F)", "搜索": "Search", "打开原文": "Open the original", "论文": "Paper", "设置": "Settings", "能聊卡": "Talk card", "这次想弄明白什么": "What I want to figure out", "读这篇的目的": "Why I'm reading this", "见老师": "Meeting a professor", "写研究计划": "Writing a research plan", "临床能不能用": "Clinical use", "组会": "Lab meeting", "只要结论": "Just the findings", "这次想弄明白的问题": "The question for this read", "先猜一个答案": "Guess an answer first", "读前的猜测": "Guess before reading", "猜错也没关系，读完对照": "Wrong guesses are fine; compare when you finish", "这篇默认你懂的": "What this paper assumes you know", "列出这篇默认我懂的概念": "List concepts this paper assumes I know", "第一遍 · 看骨架（约 10 分钟）": "Pass 1 · Skeleton (about 10 min)", "先不逐句读。看完下面三样，能说出这篇在解决什么问题就够了。": "Don't read line by line yet. Go through these three, and stop once you can say what problem the paper solves.", "读标题和摘要": "Read the title and abstract", "看所有图和图注": "Look at every figure and caption", "读结论": "Read the conclusion", "只翻摘要和结论": "Show only abstract and conclusion", "AI 标重点": "AI highlights", "标出目标、方法、结果": "Mark goal, method, result", "目标": "Goal", "方法": "Method", "结果": "Result", "一句话：这篇在解决什么问题？": "One sentence: what problem does this paper solve?", "用自己的话写，中文就行": "In your own words, any language", "完成第一遍，开始精读": "Finish pass 1, start close reading", "正在读取目录…": "Reading contents…", "图表": "Figures", "把这篇引用最多的几篇建成一个阅读包": "Build a reading pack from the papers this one cites most", "顺着引用读": "Follow the citations", "我的术语": "My terms", "问整篇论文": "Ask about the whole paper", "比如：这篇的数据从哪来？": "e.g. Where does the data come from?", "问": "Ask", "回答会贴在当前页旁边": "The answer is pinned next to the current page", "这次想弄明白什么？可以不写": "What do you want to figure out this time? Optional", "翻页与缩放": "Pages and zoom", "上一页": "Previous page", "未加载": "Not loaded", "下一页": "Next page", "缩小": "Zoom out", "－": "−", "放大": "Zoom in", "＋": "+", "复制本页": "Copy this page", "段落对照翻译": "Side-by-side translation", "对照翻译": "Translate", "回到目的卡": "Back to the question card", "自己写": "In my words", "读之前没写问题。": "No question written before reading. ", "去写一个": "Write one", "用自己的话回答": "Answer in your own words", "不看批注，用自己的话回答": "Answer in your own words, without looking at notes", "证据页码": "Evidence pages", "证据在哪几页，如 p.6、p.9": "Which pages back it up, e.g. p.6, p.9", "对照原文": "Check against the paper", "三句话": "Three sentences", "问题": "Question", "局限，或我想问的": "Limits, or what I'd ask", "存成 Markdown，放进你选的文件夹（比如 Obsidian 库）。按住 ⌥ 点可以换文件夹": "Save as Markdown into a folder you choose (e.g. an Obsidian vault). ⌥-click to change the folder", "存成笔记": "Save notes", "更多": "More", "讲给我听": "Explain it to me", "面谈是说出来的。按住麦克风，用 60 秒把这篇讲一遍；说完再对照原文，看漏了什么。": "Interviews are spoken. Hold the mic and explain this paper in 60 seconds, then check against the paper for what you missed.", "🎙 开始说": "🎙 Start talking", "说的话会出现在这里，也可以直接打字": "What you say appears here; you can also type", "一句话": "One line", "局限": "Limits", "想问导师": "Question for the professor", "从复述带入": "Bring in from recap", "AI 起草": "AI draft", "存到 Obsidian": "Save to Obsidian", "复制 Markdown": "Copy Markdown", "下载 .md": "Download .md", "导出图片": "Export image", "成品草稿": "Drafts", "AI 草稿": "AI draft", "AI 先写，你来改。复述和目的卡的回答仍由你自己写。": "AI writes, you edit. Your recap and question-card answer stay yours.", "模拟面谈": "Mock interview", "开始模拟面谈": "Start mock interview", "这篇里值得学的表达": "Phrases worth learning", "从原文里挑出可以在面谈和邮件里用的学术表达。点一条就复制。": "Academic phrases from the paper you can reuse in interviews and emails. Click one to copy.", "挑出表达": "Pick phrases", "论文列表": "Paper list", "我的论文": "My papers", "导师论文包": "Professor packs", "我": "Me", "arXiv 编号或 PDF 链接": "arXiv ID or PDF link", "添加": "Add", "上传一个 PDF": "Upload a PDF", "Zotero、EndNote 导出的文献列表": "Reference list exported from Zotero or EndNote", "导入 .bib / .ris": "Import .bib / .ris", "输入老师的名字，从 OpenAlex 找到他近年的论文，挑几篇建成论文包，按顺序读。读完可以生成一张“研究线”卡片。": "Enter a professor's name to find their recent papers on OpenAlex, then build a pack and read them in order. When done, generate a \"research line\" card.", "老师名字（英文），如 Taro Suzuki": "Professor's name in English, e.g. Taro Suzuki", "找": "Find", "把 noesis-pack.json 拖进窗口": "Drop noesis-pack.json into the window", "选文件": "Choose file", "粘贴": "Paste", "把知识包 JSON 粘到这里": "Paste the knowledge-pack JSON here", "理解": "Insights", "全部论文和理解存成 Markdown": "Save all papers and insights as Markdown", "导出 Markdown": "Export Markdown", "我的背景和方向（AI 解释、草稿、首联信都用它）": "My background and direction (used for AI explanations, drafts and first-contact emails)", "比如：临床医学本科，想做人机交互里的“何时出手帮忙”": "e.g. Clinical medicine undergrad, interested in \"when to step in and help\" in HCI", "概念清单": "Concept list", "全部": "All", "在补": "Learning", "懂": "Known", "导出清单": "Export list", "清掉知识包": "Clear knowledge pack", "论文只从你给的链接或上传的文件读取；笔记和 key 只存在这台设备的浏览器里。": "Papers are read only from the link or file you give; notes and keys stay in this device's browser.", "输出语言（翻译、AI 回答、能聊卡）": "Output language (translation, AI answers, talk card)", "Claude 模型": "Claude model", "Opus 5.5（更强，贵一倍）": "Opus 5.5 (stronger, twice the price)", "Haiku 5.5（最便宜）": "Haiku 5.5 (cheapest)", "其他服务（OpenAI 兼容接口）": "Other service (OpenAI-compatible)", "接口地址（以 /v1 或域名结尾）": "Endpoint (ending in /v1 or the domain)", "模型": "Model", "模型名": "Model name", "模型能看图": "Model can read images", "先用哪家": "Use first", "自动": "Auto", "其他": "Other", "深色模式下把论文页反色": "Invert paper pages in dark mode", "陪读提醒（带出旧理解、读完一节轻问一句）": "Reading nudges (bring back old insights, a light question after each section)", "图版外观（图版编号、红笔圈、便利贴）": "Plate look (plate numbers, red circles, sticky notes)", "批注本外观（页边写旁注，不用卡片）": "Margin-notebook look (notes in the margin, no cards)", "Obsidian 库名（不填就用最近打开的库）": "Obsidian vault name (blank = last opened vault)", "比如 我的笔记库": "e.g. My Notes", "存到库里的文件夹": "Folder in the vault", "完成": "Done", "备份 / 换设备": "Backup / move devices", "导出全部数据": "Export all data", "导入备份": "Import backup", "包含论文列表、批注、术语、复述和设置；不含 API key 和上传的 PDF。": "Includes the paper list, notes, terms, recaps and settings; not API keys or uploaded PDFs.", "快捷键（?）": "Shortcuts (?)", "搜原文、批注和术语": "Search the paper, notes and terms", "上一个": "Previous", "下一个": "Next", "关闭": "Close", "大白话": "Plain words", "批注": "Note", "高亮": "Highlight", "记成理解": "Save as insight", "翻译": "Translate", "问 AI": "Ask AI", "记成术语": "Save as term", "解释公式": "Explain formula", "跳到图 →": "Go to figure →", "概念解释": "Concept explanation", "贴 arXiv 编号或 PDF 链接，或把 PDF 拖进来": "Paste an arXiv ID or PDF link, or drop a PDF here", "选一个 PDF": "Choose a PDF", "先试一篇": "Try a sample", "快捷键": "Shortcuts", "阅读": "Reading", "骨架 · 精读 · 读完": "Skeleton · Close read · Done", "读完 · 回到正文": "Done · Back to the text", "下一页 · 上一页": "Next page · Previous page", "下一节 · 上一节": "Next section · Previous section", "开头 · 结尾": "Start · End", "全文搜索": "Search the paper", "对照翻译开关": "Toggle side-by-side translation", "鼠标下这段改成大白话": "Rewrite the paragraph under the mouse in plain words", "选中文字后": "With text selected", "在输入框里打字时快捷键不生效。": "Shortcuts are off while typing in a field.", "打开或关上这张卡，": "Open or close this card,", "关闭。": "to close.", "粘回 AI 的回复": "Paste back the AI's reply", "贴给 AI，再粘回来": "Give it to an AI, paste the reply back", "取消": "Cancel", "贴给任何 AI，把完整回复粘到下面。": "Give this to any AI and paste its full reply below.", "AI 的回复": "AI reply", "粘贴 AI 的回复": "Paste the AI's reply", "用这个回复": "Use this reply", "复制 prompt": "Copy prompt", "其他服务": "Other service", "arXiv 1706.03762 · 示例论文": "arXiv 1706.03762 · sample paper", "浏览器存储已满或不可用，这次的修改没有保存。": "Browser storage is full or unavailable; this change wasn't saved.", "已复制。": "Copied.", "（全文没取到，请在 Noesis 里重试）": "(Full text wasn't fetched; retry in Noesis)", "无法自动复制，已放到能聊卡下面，可以手动复制。": "Couldn't copy automatically; it's below the talk card to copy by hand.", "最有用的点": "Most useful point", "没懂的地方": "What I didn't get", "和我关心的问题": "How it links to my question", "想问作者": "Question for the authors", "从列表里删除这篇论文，并清空它的批注、术语和复述？": "Remove this paper from the list and clear its notes, terms and recap?", "还没有论文。在上面输入 arXiv 编号、PDF 链接，或上传 PDF。": "No papers yet. Enter an arXiv ID or PDF link above, or upload a PDF.", "上传 PDF": "Upload PDF", "删除": "Delete", "（正在读取标题…）": "(Reading title…)", "其他论文": "Other papers", "正在读取标题…": "Reading title…", "没有 PDF": "No PDF", "这篇没有公开的 PDF。下载后在论文列表里点“上传 PDF”，就能接着读。": "This paper has no open PDF. Download it, then click \"Upload PDF\" in the paper list to keep reading.", "加载 PDF.js…": "Loading PDF.js…", "加载 PDF…": "Loading PDF…", "（没读到标题，点这里手动填写）": "(No title found; click to enter one)", "加载失败": "Failed to load", "PDF 加载失败。有的网站不允许网页直接读取，可以先下载，再用“上传 PDF”。": "The PDF didn't load. Some sites block direct reading from a web page; download it and use \"Upload PDF\".", "现在离线，这篇要联网才能打开。上传过的 PDF 可以离线读。": "You're offline; this paper needs a connection. Uploaded PDFs work offline.", "我的批注": "My notes", "展开": "Expand", "收起": "Collapse", "再问": "Ask again", "接着问…": "Follow up…", "编辑": "Edit", "写批注": "Write a note", "选中一句话，写下你的理解。批注会贴在这里，和原文对齐。": "Select a sentence and write what you understood. Notes sit here, lined up with the text.", "看批注": "See notes", "一句话概括": "One-line summary", "方法（关键设计）": "Method (key design)", "一个可以问研究者的具体问题": "A concrete question to ask the researchers", "Markdown 已复制，正在打开 Obsidian…": "Markdown copied; opening Obsidian…", "日语": "Japanese", "英文": "English", "原文": "Original", "术语": "Terms", "正在读取全文…": "Reading full text…", "没找到": "Not found", "正在查找这篇文献…": "Looking up this reference…", "没查到这篇文献的详细信息。": "No details found for this reference.", "加入我的论文": "Add to my papers", "已加入": "Added", "已在列表里": "Already in the list", "打开原文 ↗": "Open original ↗", "还在读取全文，稍等再点。": "Still reading the full text; try again in a moment.", "没填 AI key，prompt 已复制。标重点需要 AI 直接返回，才能在原文上画出来。": "No AI key; prompt copied. Highlights need a direct AI reply to be drawn on the paper.", "正在标…": "Marking…", "没有拿到可读的结果": "No readable result", "重新标一次": "Mark again", "正在查找…": "Searching…", "没找到。试试英文全名，或者换个拼法。": "Not found. Try the full English name or another spelling.", "选出是这位老师的那一个：": "Pick the right person:", "、": ", ", "OpenAlex 连不上，稍后再试。": "Can't reach OpenAlex; try again later.", "正在读取论文…": "Reading papers…", "可直接读": "Readable now", "需上传 PDF": "Needs PDF upload", "建成论文包": "Build pack", "读取失败，稍后再试。": "Couldn't load; try again later.", "至少勾一篇。": "Tick at least one.", "我的论文包": "My packs", "首联信草稿": "First-contact email draft", "重写首联信": "Rewrite the email", "写首联信草稿": "Draft a first-contact email", "复制信": "Copy email", "重新生成研究线": "Regenerate research line", "生成研究线": "Generate research line", "面谈一页纸": "Interview one-pager", "删除论文包": "Delete pack", "删除这个论文包？里面的论文和笔记会保留在“我的论文”里。": "Delete this pack? Its papers and notes stay in \"My papers\".", "没填 AI key，prompt 已复制。": "No AI key; prompt copied.", "整理中…": "Working…", "请求失败，prompt 已复制。": "Request failed; prompt copied.", "没填 AI key：prompt 已复制，可以贴到任意 AI 聊天工具。": "No AI key: prompt copied; paste it into any AI chat.", "AI 正在还原公式…": "AI is reconstructing the formula…", "AI 请求失败，prompt 已复制。": "AI request failed; prompt copied.", "中文对照": "Chinese version", "没有从这个文件里读到文献。": "No references found in this file.", "这篇的 PDF 不在这台设备上了。把它拖进来，批注都还在": "This paper's PDF isn't on this device anymore. Drop it here; your notes are still here", "重新选这篇的 PDF": "Choose this paper's PDF again", "没找到图注。": "No caption found.", "正在找图注…": "Looking for the caption…", "没识别出章节标题，可以用翻页按钮读。": "No section headings found; use the page buttons.", "标成没读完": "Mark as unread", "标成读完": "Mark as read", "在论文里选中一个词，点“记成术语”。之后全文出现它的地方都会画上虚线。": "Select a word in the paper and click \"Save as term\". Every place it appears gets a dotted underline.", "删除术语": "Delete term", "知识差": "Knowledge gap", "我的解释": "My explanation", "没找到“结论”标题，先跳到最后一页。": "No \"Conclusion\" heading found; jumping to the last page.", "先用一句话写下这篇在解决什么问题。": "First write one sentence on what problem this paper solves.", "都不填时，AI 步骤会复制 prompt，让你粘到别处问。": "With neither filled in, AI steps copy the prompt for you to ask elsewhere.", "其他服务还没填模型名，有的服务会因此报错。": "The other service has no model name yet; some services will error.", "■ 停": "■ Stop", "先填能聊卡。": "Fill in the talk card first.", "认不出来。贴 arXiv 编号（如 2602.00880）或 http 开头的 PDF 链接，也可以直接拖 PDF 进来。": "Not recognised. Paste an arXiv ID (e.g. 2602.00880) or a PDF link starting with http, or drop a PDF in.", "重新出一组题？这一轮的回答会清掉。": "New set of questions? This round's answers will be cleared.", "这台设备不能保存上传的 PDF。": "This device can't store uploaded PDFs.", "请输入 arXiv 编号（如 1706.03762）或以 http 开头的 PDF 链接。": "Enter an arXiv ID (e.g. 1706.03762) or a PDF link starting with http.", "这台设备不能保存上传的 PDF，只能本次阅读。": "This device can't store uploaded PDFs; reading this session only.", "（": " (", "比如：老师追问时，我能讲清它最关键的设计吗？": "e.g. If the professor follows up, can I explain its key design?", "比如：哪个方法能借到我的计划里，要改什么？": "e.g. Which method can I borrow for my plan, and what would change?", "比如：对象像我的病人吗？效果有多大？": "e.g. Are the subjects like my patients? How big is the effect?", "比如：五页讲完，每页一句什么结论？": "e.g. Five slides: one conclusion per slide?", "比如：它到底发现了什么，可信到什么程度？": "e.g. What did it actually find, and how far can I trust it?", "面谈问题": "Interview questions", "可借的方法": "Methods to borrow", "组会幻灯": "Lab-meeting slides", "临床判断": "Clinical judgement", "不确定": "Not sure", "不懂": "Don't know", "prompt 已复制。": "Prompt copied.", "没能自动复制，点“复制 prompt”。": "Couldn't copy automatically; click \"Copy prompt\".", "先把 AI 的回复粘进来。": "Paste the AI's reply first.", "这次想弄明白的一个问题": "One question to figure out this time", "用这句": "Use this", "重新从知识包载入概念？已勾的状态会保留在概念清单里。": "Reload concepts from the knowledge pack? Your ticks stay in the concept list.", "正在列…": "Listing…", "从知识包重新载入": "Reload from knowledge pack", "重新列一次": "List again", "通用知识，不是这篇写的": "General knowledge, not from this paper", "改": "Edit", "跳到第一次出现的地方": "Jump to the first mention", "通用知识": "General knowledge", "（没有解释）": "(No explanation)", "点一下改成“不确定”": "Click to change to \"Not sure\"", "先自己勾懂不懂，再看解释。勾“懂”的以后的论文自动跳过。": "Tick whether you know it first, then read the explanation. Concepts marked \"Known\" are skipped in later papers.", "看原文怎么说": "See what the paper says", "先用自己的话写下回答。": "Write your answer in your own words first.", "正在对照原文…": "Checking against the paper…", "已改过": "Edited", "还没改": "Not edited", "复制": "Copy", "重写": "Rewrite", "重写会盖掉你改过的内容。继续吗？": "Rewriting will replace your edits. Continue?", "AI 正在写草稿…": "AI is drafting…", "这个文件不是 Noesis 知识包（缺 noesis_pack 字段）。": "This file isn't a Noesis knowledge pack (no noesis_pack field).", "知识包": "Knowledge pack", "读不了这个文件：不是 JSON。": "Can't read this file: not JSON.", "已过": "Past", "这一栏是空的。": "This column is empty.", "读论文时勾“懂／不确定／不懂”，或导入知识包，概念会出现在这里。": "Tick \"Known / Not sure / Don't know\" while reading, or import a knowledge pack, and concepts show up here.", "从清单里删掉": "Remove from list", "粘进来的不是完整的 JSON。": "The pasted text isn't complete JSON.", "清掉知识包？概念清单里你自己勾过的保留，来自知识包的删掉。": "Clear the knowledge pack? Concepts you ticked yourself stay; those from the pack are removed.", "这里认 PDF 和知识包（.json）。": "This accepts PDFs and knowledge packs (.json).", "和我课题的连接": "Link to my project", "连接": "Link", "概念": "Concept", "反例或局限": "Counterexample or limit", "悬题": "Open question", "未命名论文": "Untitled paper", "理解的类别": "Insight type", "这条理解（一句话，50 字以内）": "This insight (one sentence, under 50 words)", "展开说（可以不写）": "Say more (optional)", "锚词：别的论文出现这些词时带出这条": "Anchor words: bring this back when other papers use them", "锚词，逗号分隔": "Anchor words, comma-separated", "记下": "Save", "追加": "Append", "读的时候选中一句，按 I 记成理解；它会在别的论文里遇到同样的词时回来。": "While reading, select a sentence and press I to save an insight; it comes back when another paper uses the same words.", "改回开着": "Reopen", "标成已答": "Mark answered", "那篇论文已经不在论文列表里了。": "That paper is no longer in the paper list.", "回到开头（Home）": "Back to start (Home)", "记一条理解": "Save an insight", "看旧理解": "See past insights", "记一条理解？": "Save an insight?", "这节不记": "Skip this section", "全文还在读取，稍等再按 W。": "Still reading the full text; press W again in a moment.", "这里没找到正文段落。把鼠标移到那一段上再按 W。": "No body paragraph here. Move the mouse over the paragraph and press W again.", "上一段还在改写。": "Still rewriting the previous paragraph.", "正在改写这一段…": "Rewriting this paragraph…", "换个说法": "Say it another way", "未命名": "Untitled", "AI 思考中…": "AI is thinking…", "AI 没有返回可读的结果": "The AI returned nothing readable", "AI 没有返回可读的译文": "The AI returned no readable translation", "再讲一遍": "Explain again", "看示范回答": "See the model answer", "下次先补：": "Work on next:", "个术语": "terms", "像当面回答一样写下来（也可以先说出口再整理）": "Write it as you'd answer in person (or say it first, then tidy up)", "先写下你的回答。": "Write your answer first.", "先在下面写一两句你的背景和想做的方向。": "First write a line or two below on your background and direction.", "先讲几句，再对照原文。": "Say a few sentences first, then check against the paper.", "出题中…": "Writing questions…", "分钟": "min", "去看": "Go see", "只给难句和生词，其余保留英文": "Only hard sentences and new words; the rest stays in English", "天": "days", "学习": "Learn", "学习模式需要 AI key：要由 AI 挑出难句和生词。": "Learning mode needs an AI key: the AI picks the hard sentences and new words.", "对照": "Side by side", "挑选中…": "Picking…", "提交回答": "Submit answer", "整段翻译": "Full translation", "条批注": "notes", "查引用…": "Checking citations…", "查引用失败，稍后再试。": "Citation lookup failed; try again later.", "没填 AI key，写信用的 prompt 已复制。": "No AI key; the email prompt is copied.", "没填 AI key，出题用的 prompt 已复制。": "No AI key; the question prompt is copied.", "没填 AI key，点评用的 prompt 已复制。": "No AI key; the feedback prompt is copied.", "没找到摘要和结论。可以打开“对照翻译”逐页翻。": "No abstract or conclusion found. Open \"Translate\" to go page by page.", "没有拿到点评": "No feedback came back", "没有拿到结果": "No result came back", "没有拿到草稿": "No draft came back", "没有拿到题目": "No questions came back", "没查到可直接读的引用文献。": "No cited papers with an open PDF found.", "点一下记成术语": "Click to save as a term", "点评中…": "Reviewing…", "翻译摘要和结论…": "Translating abstract and conclusion…", "翻译本页": "Translate this page", "起草中…": "Drafting…", "读完了。按 R 写三句话、存成笔记。": "Finished. Press R to write three sentences and save notes.", "读完了。点上面的 3，写三句话、存成笔记。": "Finished. Click 3 above to write three sentences and save notes.", "跳过": "Skip", "输出语言是英文，不需要翻译。可以在 ⚙︎ 里改成中文或日本語。": "The output language is English, so there's nothing to translate. Switch it to 中文 or 日本語 in ⚙︎.", "还没有批注或理解可以导出。": "No notes or insights to export yet.", "这一轮问完了。答得不顺的题，可以过几天再练一次。": "That's the round. Practise the shaky ones again in a few days.", "这个文件不是 Noesis 的备份。": "This file isn't a Noesis backup.", "这个论文包里还没有你的笔记。先读一两篇，写下批注或能聊卡，信才有具体内容。": "No notes in this pack yet. Read a paper or two and write notes or a talk card so the email has something concrete.", "这个词已经记过了。": "This term is already saved.", "这段不难，直接读原文": "This part is easy; read the original", "选一个文件夹存笔记，比如 Obsidian 库里的 Noesis。": "Choose a folder for your notes, e.g. Noesis in your Obsidian vault.", "重新开始": "Start over", "重新挑": "Pick again", "重新翻译": "Translate again", "面谈": "Interview", "（图注）": "(caption)", "（无）": "(none)", "（标题）": "(title)", "（跳过）": "(skipped)", "🎙 说": "🎙 Talk", "顺着引用读目前只支持 arXiv 论文。": "Following citations only works for arXiv papers for now.", "这篇还没留下批注。读的时候选中一句按 N 批注、按 I 记成理解，会出现在这里。": "No notes on this paper yet. While reading, select a sentence and press N for a note or I for an insight; they show up here.", "界面语言 · Interface": "Interface language", "还没看": "not opened yet", "还没读。": "Not read yet.", "AI 扮演这篇论文的作者，像面谈一样问你 5 个问题。你答完，它对照原文点评，并给出可以直接说出口的示范回答。日语面谈就把 ⚙︎ 里的输出语言切到日本語。": "The AI plays the paper's author and asks you 5 questions like an interview. After you answer, it checks against the paper and gives a model answer you can say out loud. For a Japanese interview, set the output language in ⚙︎ to 日本語."};
+    const UI_EN = {"正在对照原文…": "Checking against the paper…", "AI 的推断，论文里没这么说": "The AI's own inference, not in the paper", "AI 没给原句": "No quote given", "论文里没找到这句": "Not found in the paper", "AI 抄的数字和原文不一样": "The AI changed a number; the paper says", "AI 抄的和原文不一样": "The AI changed the wording; the paper says", "AI 写成了": "AI wrote", "✓ 核过": "✓ Checked", "删掉": "Remove", "你看过原句，觉得这句话站得住": "You read the source and the statement holds", "在原文里看这一句": "Show this sentence in the paper", "改这一句": "Edit this statement", "存精读卡": "Save reading card", "把“核过”的条目连同原文截图存成一张图": "Save the checked statements with clips of the page as one image", "先把核对过的条目点成“核过”，它们才会进精读卡。": "Mark statements as checked first; only those go on the card.", "AI 没按条目回答，这份没法逐条对照原文。": "The AI did not answer as a list, so this draft can't be checked line by line.", "目录": "Contents", "点一下可以改标题": "Click to edit the title", "阅读阶段": "Reading stage", "看骨架：摘要、图、结论": "Skim the skeleton: abstract, figures, conclusion", "骨架": "Skeleton", "读明白：批注、术语、翻译": "Understand it: notes, terms, translation", "精读": "Close read", "读完：三句话、存成笔记（R）": "Done: three sentences, save notes (R)", "读完": "Done", "搜索（⌘F）": "Search (⌘F)", "搜索": "Search", "打开原文": "Open the original", "论文": "Paper", "设置": "Settings", "能聊卡": "Talk card", "这次想弄明白什么": "What I want to figure out", "读这篇的目的": "Why I'm reading this", "见老师": "Meeting a professor", "写研究计划": "Writing a research plan", "临床能不能用": "Clinical use", "组会": "Lab meeting", "只要结论": "Just the findings", "这次想弄明白的问题": "The question for this read", "先猜一个答案": "Guess an answer first", "读前的猜测": "Guess before reading", "猜错也没关系，读完对照": "Wrong guesses are fine; compare when you finish", "这篇默认你懂的": "What this paper assumes you know", "列出这篇默认我懂的概念": "List concepts this paper assumes I know", "第一遍 · 看骨架（约 10 分钟）": "Pass 1 · Skeleton (about 10 min)", "先不逐句读。看完下面三样，能说出这篇在解决什么问题就够了。": "Don't read line by line yet. Go through these three, and stop once you can say what problem the paper solves.", "读标题和摘要": "Read the title and abstract", "看所有图和图注": "Look at every figure and caption", "读结论": "Read the conclusion", "只翻摘要和结论": "Show only abstract and conclusion", "AI 标重点": "AI highlights", "标出目标、方法、结果": "Mark goal, method, result", "目标": "Goal", "方法": "Method", "结果": "Result", "一句话：这篇在解决什么问题？": "One sentence: what problem does this paper solve?", "用自己的话写，中文就行": "In your own words, any language", "完成第一遍，开始精读": "Finish pass 1, start close reading", "正在读取目录…": "Reading contents…", "图表": "Figures", "把这篇引用最多的几篇建成一个阅读包": "Build a reading pack from the papers this one cites most", "顺着引用读": "Follow the citations", "我的术语": "My terms", "问整篇论文": "Ask about the whole paper", "比如：这篇的数据从哪来？": "e.g. Where does the data come from?", "问": "Ask", "回答会贴在当前页旁边": "The answer is pinned next to the current page", "这次想弄明白什么？可以不写": "What do you want to figure out this time? Optional", "翻页与缩放": "Pages and zoom", "上一页": "Previous page", "未加载": "Not loaded", "下一页": "Next page", "缩小": "Zoom out", "－": "−", "放大": "Zoom in", "＋": "+", "复制本页": "Copy this page", "段落对照翻译": "Side-by-side translation", "对照翻译": "Translate", "回到目的卡": "Back to the question card", "自己写": "In my words", "读之前没写问题。": "No question written before reading. ", "去写一个": "Write one", "用自己的话回答": "Answer in your own words", "不看批注，用自己的话回答": "Answer in your own words, without looking at notes", "证据页码": "Evidence pages", "证据在哪几页，如 p.6、p.9": "Which pages back it up, e.g. p.6, p.9", "对照原文": "Check against the paper", "三句话": "Three sentences", "问题": "Question", "局限，或我想问的": "Limits, or what I'd ask", "存成 Markdown，放进你选的文件夹（比如 Obsidian 库）。按住 ⌥ 点可以换文件夹": "Save as Markdown into a folder you choose (e.g. an Obsidian vault). ⌥-click to change the folder", "存成笔记": "Save notes", "更多": "More", "讲给我听": "Explain it to me", "面谈是说出来的。按住麦克风，用 60 秒把这篇讲一遍；说完再对照原文，看漏了什么。": "Interviews are spoken. Hold the mic and explain this paper in 60 seconds, then check against the paper for what you missed.", "🎙 开始说": "🎙 Start talking", "说的话会出现在这里，也可以直接打字": "What you say appears here; you can also type", "一句话": "One line", "局限": "Limits", "想问导师": "Question for the professor", "从复述带入": "Bring in from recap", "AI 起草": "AI draft", "存到 Obsidian": "Save to Obsidian", "复制 Markdown": "Copy Markdown", "下载 .md": "Download .md", "导出图片": "Export image", "成品草稿": "Drafts", "AI 草稿": "AI draft", "AI 先写，你来改。复述和目的卡的回答仍由你自己写。": "AI writes, you edit. Your recap and question-card answer stay yours.", "模拟面谈": "Mock interview", "开始模拟面谈": "Start mock interview", "这篇里值得学的表达": "Phrases worth learning", "从原文里挑出可以在面谈和邮件里用的学术表达。点一条就复制。": "Academic phrases from the paper you can reuse in interviews and emails. Click one to copy.", "挑出表达": "Pick phrases", "论文列表": "Paper list", "我的论文": "My papers", "导师论文包": "Professor packs", "我": "Me", "arXiv 编号或 PDF 链接": "arXiv ID or PDF link", "添加": "Add", "上传一个 PDF": "Upload a PDF", "Zotero、EndNote 导出的文献列表": "Reference list exported from Zotero or EndNote", "导入 .bib / .ris": "Import .bib / .ris", "输入老师的名字，从 OpenAlex 找到他近年的论文，挑几篇建成论文包，按顺序读。读完可以生成一张“研究线”卡片。": "Enter a professor's name to find their recent papers on OpenAlex, then build a pack and read them in order. When done, generate a \"research line\" card.", "老师名字（英文），如 Taro Suzuki": "Professor's name in English, e.g. Taro Suzuki", "找": "Find", "把 noesis-pack.json 拖进窗口": "Drop noesis-pack.json into the window", "选文件": "Choose file", "粘贴": "Paste", "把知识包 JSON 粘到这里": "Paste the knowledge-pack JSON here", "理解": "Insights", "全部论文和理解存成 Markdown": "Save all papers and insights as Markdown", "导出 Markdown": "Export Markdown", "我的背景和方向（AI 解释、草稿、首联信都用它）": "My background and direction (used for AI explanations, drafts and first-contact emails)", "比如：临床医学本科，想做人机交互里的“何时出手帮忙”": "e.g. Clinical medicine undergrad, interested in \"when to step in and help\" in HCI", "概念清单": "Concept list", "全部": "All", "在补": "Learning", "懂": "Known", "导出清单": "Export list", "清掉知识包": "Clear knowledge pack", "论文只从你给的链接或上传的文件读取；笔记和 key 只存在这台设备的浏览器里。": "Papers are read only from the link or file you give; notes and keys stay in this device's browser.", "输出语言（翻译、AI 回答、能聊卡）": "Output language (translation, AI answers, talk card)", "Claude 模型": "Claude model", "Opus 5.5（更强，贵一倍）": "Opus 5.5 (stronger, twice the price)", "Haiku 5.5（最便宜）": "Haiku 5.5 (cheapest)", "其他服务（OpenAI 兼容接口）": "Other service (OpenAI-compatible)", "接口地址（以 /v1 或域名结尾）": "Endpoint (ending in /v1 or the domain)", "模型": "Model", "模型名": "Model name", "模型能看图": "Model can read images", "先用哪家": "Use first", "自动": "Auto", "其他": "Other", "深色模式下把论文页反色": "Invert paper pages in dark mode", "陪读提醒（带出旧理解、读完一节轻问一句）": "Reading nudges (bring back old insights, a light question after each section)", "图版外观（图版编号、红笔圈、便利贴）": "Plate look (plate numbers, red circles, sticky notes)", "批注本外观（页边写旁注，不用卡片）": "Margin-notebook look (notes in the margin, no cards)", "Obsidian 库名（不填就用最近打开的库）": "Obsidian vault name (blank = last opened vault)", "比如 我的笔记库": "e.g. My Notes", "存到库里的文件夹": "Folder in the vault", "完成": "Done", "备份 / 换设备": "Backup / move devices", "导出全部数据": "Export all data", "导入备份": "Import backup", "包含论文列表、批注、术语、复述和设置；不含 API key 和上传的 PDF。": "Includes the paper list, notes, terms, recaps and settings; not API keys or uploaded PDFs.", "快捷键（?）": "Shortcuts (?)", "搜原文、批注和术语": "Search the paper, notes and terms", "上一个": "Previous", "下一个": "Next", "关闭": "Close", "大白话": "Plain words", "批注": "Note", "高亮": "Highlight", "记成理解": "Save as insight", "翻译": "Translate", "问 AI": "Ask AI", "记成术语": "Save as term", "解释公式": "Explain formula", "跳到图 →": "Go to figure →", "概念解释": "Concept explanation", "贴 arXiv 编号或 PDF 链接，或把 PDF 拖进来": "Paste an arXiv ID or PDF link, or drop a PDF here", "选一个 PDF": "Choose a PDF", "先试一篇": "Try a sample", "快捷键": "Shortcuts", "阅读": "Reading", "骨架 · 精读 · 读完": "Skeleton · Close read · Done", "读完 · 回到正文": "Done · Back to the text", "下一页 · 上一页": "Next page · Previous page", "下一节 · 上一节": "Next section · Previous section", "开头 · 结尾": "Start · End", "全文搜索": "Search the paper", "对照翻译开关": "Toggle side-by-side translation", "鼠标下这段改成大白话": "Rewrite the paragraph under the mouse in plain words", "选中文字后": "With text selected", "在输入框里打字时快捷键不生效。": "Shortcuts are off while typing in a field.", "打开或关上这张卡，": "Open or close this card,", "关闭。": "to close.", "粘回 AI 的回复": "Paste back the AI's reply", "贴给 AI，再粘回来": "Give it to an AI, paste the reply back", "取消": "Cancel", "贴给任何 AI，把完整回复粘到下面。": "Give this to any AI and paste its full reply below.", "AI 的回复": "AI reply", "粘贴 AI 的回复": "Paste the AI's reply", "用这个回复": "Use this reply", "复制 prompt": "Copy prompt", "其他服务": "Other service", "arXiv 1706.03762 · 示例论文": "arXiv 1706.03762 · sample paper", "浏览器存储已满或不可用，这次的修改没有保存。": "Browser storage is full or unavailable; this change wasn't saved.", "已复制。": "Copied.", "（全文没取到，请在 Noesis 里重试）": "(Full text wasn't fetched; retry in Noesis)", "无法自动复制，已放到能聊卡下面，可以手动复制。": "Couldn't copy automatically; it's below the talk card to copy by hand.", "最有用的点": "Most useful point", "没懂的地方": "What I didn't get", "和我关心的问题": "How it links to my question", "想问作者": "Question for the authors", "从列表里删除这篇论文，并清空它的批注、术语和复述？": "Remove this paper from the list and clear its notes, terms and recap?", "还没有论文。在上面输入 arXiv 编号、PDF 链接，或上传 PDF。": "No papers yet. Enter an arXiv ID or PDF link above, or upload a PDF.", "上传 PDF": "Upload PDF", "删除": "Delete", "（正在读取标题…）": "(Reading title…)", "其他论文": "Other papers", "正在读取标题…": "Reading title…", "没有 PDF": "No PDF", "这篇没有公开的 PDF。下载后在论文列表里点“上传 PDF”，就能接着读。": "This paper has no open PDF. Download it, then click \"Upload PDF\" in the paper list to keep reading.", "加载 PDF.js…": "Loading PDF.js…", "加载 PDF…": "Loading PDF…", "（没读到标题，点这里手动填写）": "(No title found; click to enter one)", "加载失败": "Failed to load", "PDF 加载失败。有的网站不允许网页直接读取，可以先下载，再用“上传 PDF”。": "The PDF didn't load. Some sites block direct reading from a web page; download it and use \"Upload PDF\".", "现在离线，这篇要联网才能打开。上传过的 PDF 可以离线读。": "You're offline; this paper needs a connection. Uploaded PDFs work offline.", "我的批注": "My notes", "展开": "Expand", "收起": "Collapse", "再问": "Ask again", "接着问…": "Follow up…", "编辑": "Edit", "写批注": "Write a note", "选中一句话，写下你的理解。批注会贴在这里，和原文对齐。": "Select a sentence and write what you understood. Notes sit here, lined up with the text.", "看批注": "See notes", "一句话概括": "One-line summary", "方法（关键设计）": "Method (key design)", "一个可以问研究者的具体问题": "A concrete question to ask the researchers", "Markdown 已复制，正在打开 Obsidian…": "Markdown copied; opening Obsidian…", "日语": "Japanese", "英文": "English", "原文": "Original", "术语": "Terms", "正在读取全文…": "Reading full text…", "没找到": "Not found", "正在查找这篇文献…": "Looking up this reference…", "没查到这篇文献的详细信息。": "No details found for this reference.", "加入我的论文": "Add to my papers", "已加入": "Added", "已在列表里": "Already in the list", "打开原文 ↗": "Open original ↗", "还在读取全文，稍等再点。": "Still reading the full text; try again in a moment.", "没填 AI key，prompt 已复制。标重点需要 AI 直接返回，才能在原文上画出来。": "No AI key; prompt copied. Highlights need a direct AI reply to be drawn on the paper.", "正在标…": "Marking…", "没有拿到可读的结果": "No readable result", "重新标一次": "Mark again", "正在查找…": "Searching…", "没找到。试试英文全名，或者换个拼法。": "Not found. Try the full English name or another spelling.", "选出是这位老师的那一个：": "Pick the right person:", "、": ", ", "OpenAlex 连不上，稍后再试。": "Can't reach OpenAlex; try again later.", "正在读取论文…": "Reading papers…", "可直接读": "Readable now", "需上传 PDF": "Needs PDF upload", "建成论文包": "Build pack", "读取失败，稍后再试。": "Couldn't load; try again later.", "至少勾一篇。": "Tick at least one.", "我的论文包": "My packs", "首联信草稿": "First-contact email draft", "重写首联信": "Rewrite the email", "写首联信草稿": "Draft a first-contact email", "复制信": "Copy email", "重新生成研究线": "Regenerate research line", "生成研究线": "Generate research line", "面谈一页纸": "Interview one-pager", "删除论文包": "Delete pack", "删除这个论文包？里面的论文和笔记会保留在“我的论文”里。": "Delete this pack? Its papers and notes stay in \"My papers\".", "没填 AI key，prompt 已复制。": "No AI key; prompt copied.", "整理中…": "Working…", "请求失败，prompt 已复制。": "Request failed; prompt copied.", "没填 AI key：prompt 已复制，可以贴到任意 AI 聊天工具。": "No AI key: prompt copied; paste it into any AI chat.", "AI 正在还原公式…": "AI is reconstructing the formula…", "AI 请求失败，prompt 已复制。": "AI request failed; prompt copied.", "中文对照": "Chinese version", "没有从这个文件里读到文献。": "No references found in this file.", "这篇的 PDF 不在这台设备上了。把它拖进来，批注都还在": "This paper's PDF isn't on this device anymore. Drop it here; your notes are still here", "重新选这篇的 PDF": "Choose this paper's PDF again", "没找到图注。": "No caption found.", "正在找图注…": "Looking for the caption…", "没识别出章节标题，可以用翻页按钮读。": "No section headings found; use the page buttons.", "标成没读完": "Mark as unread", "标成读完": "Mark as read", "在论文里选中一个词，点“记成术语”。之后全文出现它的地方都会画上虚线。": "Select a word in the paper and click \"Save as term\". Every place it appears gets a dotted underline.", "删除术语": "Delete term", "知识差": "Knowledge gap", "我的解释": "My explanation", "没找到“结论”标题，先跳到最后一页。": "No \"Conclusion\" heading found; jumping to the last page.", "先用一句话写下这篇在解决什么问题。": "First write one sentence on what problem this paper solves.", "都不填时，AI 步骤会复制 prompt，让你粘到别处问。": "With neither filled in, AI steps copy the prompt for you to ask elsewhere.", "其他服务还没填模型名，有的服务会因此报错。": "The other service has no model name yet; some services will error.", "■ 停": "■ Stop", "先填能聊卡。": "Fill in the talk card first.", "认不出来。贴 arXiv 编号（如 2602.00880）或 http 开头的 PDF 链接，也可以直接拖 PDF 进来。": "Not recognised. Paste an arXiv ID (e.g. 2602.00880) or a PDF link starting with http, or drop a PDF in.", "重新出一组题？这一轮的回答会清掉。": "New set of questions? This round's answers will be cleared.", "这台设备不能保存上传的 PDF。": "This device can't store uploaded PDFs.", "请输入 arXiv 编号（如 1706.03762）或以 http 开头的 PDF 链接。": "Enter an arXiv ID (e.g. 1706.03762) or a PDF link starting with http.", "这台设备不能保存上传的 PDF，只能本次阅读。": "This device can't store uploaded PDFs; reading this session only.", "（": " (", "比如：老师追问时，我能讲清它最关键的设计吗？": "e.g. If the professor follows up, can I explain its key design?", "比如：哪个方法能借到我的计划里，要改什么？": "e.g. Which method can I borrow for my plan, and what would change?", "比如：对象像我的病人吗？效果有多大？": "e.g. Are the subjects like my patients? How big is the effect?", "比如：五页讲完，每页一句什么结论？": "e.g. Five slides: one conclusion per slide?", "比如：它到底发现了什么，可信到什么程度？": "e.g. What did it actually find, and how far can I trust it?", "面谈问题": "Interview questions", "可借的方法": "Methods to borrow", "组会幻灯": "Lab-meeting slides", "临床判断": "Clinical judgement", "不确定": "Not sure", "不懂": "Don't know", "prompt 已复制。": "Prompt copied.", "没能自动复制，点“复制 prompt”。": "Couldn't copy automatically; click \"Copy prompt\".", "先把 AI 的回复粘进来。": "Paste the AI's reply first.", "这次想弄明白的一个问题": "One question to figure out this time", "用这句": "Use this", "重新从知识包载入概念？已勾的状态会保留在概念清单里。": "Reload concepts from the knowledge pack? Your ticks stay in the concept list.", "正在列…": "Listing…", "从知识包重新载入": "Reload from knowledge pack", "重新列一次": "List again", "通用知识，不是这篇写的": "General knowledge, not from this paper", "改": "Edit", "跳到第一次出现的地方": "Jump to the first mention", "通用知识": "General knowledge", "（没有解释）": "(No explanation)", "点一下改成“不确定”": "Click to change to \"Not sure\"", "先自己勾懂不懂，再看解释。勾“懂”的以后的论文自动跳过。": "Tick whether you know it first, then read the explanation. Concepts marked \"Known\" are skipped in later papers.", "看原文怎么说": "See what the paper says", "先用自己的话写下回答。": "Write your answer in your own words first.", "正在对照原文…": "Checking against the paper…", "已改过": "Edited", "还没改": "Not edited", "复制": "Copy", "重写": "Rewrite", "重写会盖掉你改过的内容。继续吗？": "Rewriting will replace your edits. Continue?", "AI 正在写草稿…": "AI is drafting…", "这个文件不是 Noesis 知识包（缺 noesis_pack 字段）。": "This file isn't a Noesis knowledge pack (no noesis_pack field).", "知识包": "Knowledge pack", "读不了这个文件：不是 JSON。": "Can't read this file: not JSON.", "已过": "Past", "这一栏是空的。": "This column is empty.", "读论文时勾“懂／不确定／不懂”，或导入知识包，概念会出现在这里。": "Tick \"Known / Not sure / Don't know\" while reading, or import a knowledge pack, and concepts show up here.", "从清单里删掉": "Remove from list", "粘进来的不是完整的 JSON。": "The pasted text isn't complete JSON.", "清掉知识包？概念清单里你自己勾过的保留，来自知识包的删掉。": "Clear the knowledge pack? Concepts you ticked yourself stay; those from the pack are removed.", "这里认 PDF 和知识包（.json）。": "This accepts PDFs and knowledge packs (.json).", "和我课题的连接": "Link to my project", "连接": "Link", "概念": "Concept", "反例或局限": "Counterexample or limit", "悬题": "Open question", "未命名论文": "Untitled paper", "理解的类别": "Insight type", "这条理解（一句话，50 字以内）": "This insight (one sentence, under 50 words)", "展开说（可以不写）": "Say more (optional)", "锚词：别的论文出现这些词时带出这条": "Anchor words: bring this back when other papers use them", "锚词，逗号分隔": "Anchor words, comma-separated", "记下": "Save", "追加": "Append", "读的时候选中一句，按 I 记成理解；它会在别的论文里遇到同样的词时回来。": "While reading, select a sentence and press I to save an insight; it comes back when another paper uses the same words.", "改回开着": "Reopen", "标成已答": "Mark answered", "那篇论文已经不在论文列表里了。": "That paper is no longer in the paper list.", "回到开头（Home）": "Back to start (Home)", "记一条理解": "Save an insight", "看旧理解": "See past insights", "记一条理解？": "Save an insight?", "这节不记": "Skip this section", "全文还在读取，稍等再按 W。": "Still reading the full text; press W again in a moment.", "这里没找到正文段落。把鼠标移到那一段上再按 W。": "No body paragraph here. Move the mouse over the paragraph and press W again.", "上一段还在改写。": "Still rewriting the previous paragraph.", "正在改写这一段…": "Rewriting this paragraph…", "换个说法": "Say it another way", "未命名": "Untitled", "AI 思考中…": "AI is thinking…", "AI 没有返回可读的结果": "The AI returned nothing readable", "AI 没有返回可读的译文": "The AI returned no readable translation", "再讲一遍": "Explain again", "看示范回答": "See the model answer", "下次先补：": "Work on next:", "个术语": "terms", "像当面回答一样写下来（也可以先说出口再整理）": "Write it as you'd answer in person (or say it first, then tidy up)", "先写下你的回答。": "Write your answer first.", "先在下面写一两句你的背景和想做的方向。": "First write a line or two below on your background and direction.", "先讲几句，再对照原文。": "Say a few sentences first, then check against the paper.", "出题中…": "Writing questions…", "分钟": "min", "去看": "Go see", "只给难句和生词，其余保留英文": "Only hard sentences and new words; the rest stays in English", "天": "days", "学习": "Learn", "学习模式需要 AI key：要由 AI 挑出难句和生词。": "Learning mode needs an AI key: the AI picks the hard sentences and new words.", "对照": "Side by side", "挑选中…": "Picking…", "提交回答": "Submit answer", "整段翻译": "Full translation", "条批注": "notes", "查引用…": "Checking citations…", "查引用失败，稍后再试。": "Citation lookup failed; try again later.", "没填 AI key，写信用的 prompt 已复制。": "No AI key; the email prompt is copied.", "没填 AI key，出题用的 prompt 已复制。": "No AI key; the question prompt is copied.", "没填 AI key，点评用的 prompt 已复制。": "No AI key; the feedback prompt is copied.", "没找到摘要和结论。可以打开“对照翻译”逐页翻。": "No abstract or conclusion found. Open \"Translate\" to go page by page.", "没有拿到点评": "No feedback came back", "没有拿到结果": "No result came back", "没有拿到草稿": "No draft came back", "没有拿到题目": "No questions came back", "没查到可直接读的引用文献。": "No cited papers with an open PDF found.", "点一下记成术语": "Click to save as a term", "点评中…": "Reviewing…", "翻译摘要和结论…": "Translating abstract and conclusion…", "翻译本页": "Translate this page", "起草中…": "Drafting…", "读完了。按 R 写三句话、存成笔记。": "Finished. Press R to write three sentences and save notes.", "读完了。点上面的 3，写三句话、存成笔记。": "Finished. Click 3 above to write three sentences and save notes.", "跳过": "Skip", "输出语言是英文，不需要翻译。可以在 ⚙︎ 里改成中文或日本語。": "The output language is English, so there's nothing to translate. Switch it to 中文 or 日本語 in ⚙︎.", "还没有批注或理解可以导出。": "No notes or insights to export yet.", "这一轮问完了。答得不顺的题，可以过几天再练一次。": "That's the round. Practise the shaky ones again in a few days.", "这个文件不是 Noesis 的备份。": "This file isn't a Noesis backup.", "这个论文包里还没有你的笔记。先读一两篇，写下批注或能聊卡，信才有具体内容。": "No notes in this pack yet. Read a paper or two and write notes or a talk card so the email has something concrete.", "这个词已经记过了。": "This term is already saved.", "这段不难，直接读原文": "This part is easy; read the original", "选一个文件夹存笔记，比如 Obsidian 库里的 Noesis。": "Choose a folder for your notes, e.g. Noesis in your Obsidian vault.", "重新开始": "Start over", "重新挑": "Pick again", "重新翻译": "Translate again", "面谈": "Interview", "（图注）": "(caption)", "（无）": "(none)", "（标题）": "(title)", "（跳过）": "(skipped)", "🎙 说": "🎙 Talk", "顺着引用读目前只支持 arXiv 论文。": "Following citations only works for arXiv papers for now.", "这篇还没留下批注。读的时候选中一句按 N 批注、按 I 记成理解，会出现在这里。": "No notes on this paper yet. While reading, select a sentence and press N for a note or I for an insight; they show up here.", "界面语言 · Interface": "Interface language", "还没看": "not opened yet", "还没读。": "Not read yet.", "AI 扮演这篇论文的作者，像面谈一样问你 5 个问题。你答完，它对照原文点评，并给出可以直接说出口的示范回答。日语面谈就把 ⚙︎ 里的输出语言切到日本語。": "The AI plays the paper's author and asks you 5 questions like an interview. After you answer, it checks against the paper and gives a model answer you can say out loud. For a Japanese interview, set the output language in ⚙︎ to 日本語."};
     const UI_RULES = [
+      [/^(\d+) 条的原句找到了$/, "$1 with the source found"], [/^(\d+) 条有问题$/, "$1 with a problem"], [/^(\d+) 条是 AI 的推断$/, "$1 AI inferences"], [/^原句里没有：/, "Not in the quote: "], [/^没能对照原文：/, "Couldn't check against the paper: "],
       [/^正在下载 PDF(?: · (\d+)%)?…?$/, (m, n) => (n ? `Downloading PDF · ${n}%` : "Downloading PDF…")],
       [/^读了 (\d+) 分钟$/, "Read for $1 min"], [/^导师 · (.+)$/, "Professor · $1"], [/^理解 · (.+)$/, (m, a) => `Insight · ${tr(a)}`],
       [/^还有 (\d+) 条$/, "$1 more"], [/^框选区域 · p\.(\d+)/, "Selected area · p.$1"], [/^全文 (\d+) 处$/, "$1 in the paper"], [/^(\d+) 处$/, "$1×"],
@@ -1686,7 +1706,7 @@
     }
     if (UI === "en") {
       document.documentElement.lang = "en";
-      const SKIP = ".text-layer, canvas, .text:not(.wait), .quote, textarea, [contenteditable], #mdOut";
+      const SKIP = ".text-layer, canvas, .text:not(.wait), .quote, .claim-quote, .claims-head, textarea, [contenteditable], #mdOut";
       const ATTRS = ["title", "placeholder", "aria-label"];
       const fixEl = (e) => { for (const a of ATTRS) { const v = e.getAttribute(a); if (v && HAS_CJK.test(v)) { const t = tr(v); if (t !== v) e.setAttribute(a, t); } } };
       const fixText = (n) => { const v = n.data; if (HAS_CJK.test(v)) { const t = tr(v); if (t !== v) n.data = t; } };
@@ -2419,7 +2439,8 @@
       const acts = el("div", "acts");
       if (a.text) {
         const text = el("div", "text");
-        text.innerHTML = mdLite(a.text);
+        if (a.parts) text.append(claimList(a.parts, () => { a.text = allClaims(a.parts).map((i) => `- ${i.text}`).join("\n"); save(); }, { edit: false, ready: () => layoutMargin(a.page) }));
+        else text.innerHTML = mdLite(a.text);
         card.append(text);
         typesetMath(text);
         // Long answers fold to a few lines so the cards below stay near their own paragraphs.
@@ -3141,10 +3162,19 @@ ${pageText.slice(0, 3500)}
     async function askWholePaper() {
       const q = $("askPaper").value.trim();
       if (!q || !pdfDoc) return;
-      const prompt = `${q}\n\n论文：${paper?.title || ""}\n全文（按页标注）：\n${await paperText(60000)}\n\n要求：用${lang().name}回答，关键术语保留英文；只根据原文，引用时写“p.页码”。`;
+      const prompt = `${q}\n\n论文：${paper?.title || ""}\n全文（按页标注）：\n${await paperText(60000)}\n\n先直接回答，再补充，一共不超过 6 条。\n${CLAIM_RULES()}`;
       if (!apiKey()) { await copyText(prompt, "没填 AI key，prompt 已复制。"); return; }
       $("askPaperBtn").textContent = "…";
-      try { addPinned(await callAi(prompt), { question: q }); $("askPaper").value = ""; showToast("回答已贴在当前页旁边。"); }
+      const pid = paper?.id, st = state, page = currentPage;
+      try {
+        const out = await callAi(prompt, `You answer questions about a paper. Reply with JSON only. Write "text" in ${lang().en}; copy "quotes" verbatim from the paper.`);
+        const parts = claimParts(out), text = parts ? allClaims(parts).map((i) => `- ${i.text}`).join("\n") : out, extra = { question: q, ...(parts ? { parts } : {}) };
+        if (paper?.id !== pid) {
+          st.annotations.push({ id: uid(), kind: "ai", page, rects: [], y: 0, quote: "", text, ...extra, created: new Date().toISOString() });
+          writeJson(stateKey(pid), st); return;
+        }
+        addPinned(text, extra); $("askPaper").value = ""; showToast("回答已贴在当前页旁边。");
+      }
       catch (e) { await copyText(prompt, "AI 请求失败，prompt 已复制。"); }
       finally { $("askPaperBtn").textContent = "问"; }
     }
@@ -5609,7 +5639,388 @@ ${await paperText(60000)}`;
       } catch (e) { $("pbStatus").textContent = `没成功（${e.message.slice(0, 60)}）`; }
     });
 
+    // ---------- quote check: every AI statement is traced back to the words on the page ----------
+    // The page number is never taken from the AI: a quote is looked up in the paper and the place where it is found gives
+    // the page. The lookup ignores spaces, hyphenation and punctuation but keeps every digit, decimal point, minus sign and < >.
+    // Exact first, then the closest passage by edit distance (the approach Hypothesis uses to re-anchor annotations).
+    // `before` and `after` are the neighbouring text: a PDF may cut "−0.5" into two pieces.
+    function squash(text, before = "", after = "") {
+      const s = String(text || ""), all = `${before}${s}${after}`, off = before.length, out = [], at = [];
+      for (let i = 0; i < s.length; i++) {
+        const back = all.slice(Math.max(0, off + i - 4), off + i), next = all.slice(off + i + 1, off + i + 6);
+        for (const c of s[i].normalize("NFKC").toLowerCase()) {
+          if (/[\p{L}\p{N}<>\u2264\u2265]/u.test(c)) { out.push(c); at.push(i); }
+          else if (c === "." && /\d\s?$/.test(back) && /^\s?\d/.test(next)) { out.push("."); at.push(i); }
+          // A minus sign, not a hyphen (GPT-4) and not a range (15−25, 3 - 5).
+          else if (/[-\u2010-\u2015\u2212]/.test(c) && /^\s*\d/.test(next) && !/[\p{L}\p{N}]$/u.test(back) && (/^\d/.test(next) || !/\d\s*$/.test(back))) { out.push("-"); at.push(i); }
+        }
+      }
+      return { s: out.join(""), at };
+    }
+    // pages: [{ page, runs: [{ text, x, top, width, size, col }] }] in the PDF's own text order, which is also the order the AI was given.
+    // (Regrouping by position first mixes a sidebar or a subscript into the sentence next to it.)
+    function quoteIndex(pages, measure = (t) => t.length) {
+      const ls = [], start = [], runs = pages.flatMap((p) => p.runs.map((l) => ({ ...l, page: p.page })));
+      let s = "";
+      runs.forEach((l, k) => {
+        const prev = runs[k - 1];
+        const same = prev && prev.page === l.page && Math.abs(prev.top + prev.size - l.top - l.size) < Math.max(prev.size, l.size) * 0.6 && l.x > prev.x;
+        l.bol = !same; l.glued = !!same && l.x - (prev.x + prev.width) < l.size * 0.12;
+      });
+      runs.forEach((l, k) => {
+        l.sq = squash(l.text, k ? runs[k - 1].text.slice(-4) + (l.glued ? "" : " ") : "", runs[k + 1] ? (runs[k + 1].glued ? "" : " ") + runs[k + 1].text.slice(0, 5) : "");
+        start.push(s.length); ls.push(l); s += l.sq.s;
+      });
+      const lineAt = (pos) => { let a = 0, b = start.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (start[m] <= pos) a = m; else b = m - 1; } return a; };
+      return { s, ls, start, lineAt, measure };
+    }
+    // The original words and one box per line for a stretch of the squashed text.
+    function quoteSpan(ix, from, to) {
+      const a = ix.lineAt(from), b = ix.lineAt(to - 1), rects = [];
+      let text = "";
+      for (let k = a; k <= b; k++) {
+        const l = ix.ls[k], i0 = Math.max(0, from - ix.start[k]), i1 = Math.min(l.sq.s.length, to - ix.start[k]) - 1;
+        const c0 = k === a ? l.text.slice(0, l.sq.at[i0]).match(/[([“"‘]*$/).index : 0;
+        let c1 = i1 >= l.sq.s.length - 1 ? l.text.length : l.sq.at[i1] + 1;
+        if (k === b) { c1 = l.sq.at[i1] + 1; c1 += l.text.slice(c1).match(/^[%)\].,;:]*/)[0].length; }
+        const part = l.text.slice(c0, c1), all = ix.measure(l.text) || 1, f0 = ix.measure(l.text.slice(0, c0)) / all, f1 = ix.measure(l.text.slice(0, c1)) / all;
+        text = !text ? part : l.bol && /\p{L}\s*[-\u2010]\s*$/u.test(text) && /^\p{Ll}/u.test(part) ? text.replace(/\s*[-\u2010]\s*$/, "") + part : l.glued ? text + part : `${text} ${part}`;
+        const r = { page: l.page, x: l.x + l.width * f0, y: l.top - 1, w: l.width * (f1 - f0), h: l.size * 1.2 }, last = rects[rects.length - 1];
+        if (last && !l.bol && last.page === r.page) { last.w = Math.max(last.x + last.w, r.x + r.w) - last.x; last.h = Math.max(last.y + last.h, r.y + r.h) - Math.min(last.y, r.y); last.y = Math.min(last.y, r.y); }
+        else rects.push(r);
+      }
+      // The closing bracket or full stop may sit in the next piece.
+      const next = ix.ls[b + 1];
+      if (next?.glued && to === ix.start[b] + ix.ls[b].sq.s.length) text += next.text.match(/^[%)\].,;:]*/)[0];
+      return { page: ix.ls[a].page, text: text.replace(/\s+/g, " ").trim(), rects };
+    }
+    const joinSpans = (a, b) => ({ page: a.page, text: `${a.text} ${b.text}`, rects: [...a.rects, ...b.rects] });
+    const words = (t) => t.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}](?:[\p{L}\p{N}.\-\u2212]*[\p{L}\p{N}])?/gu) || [];
+    const digitsOf = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).join(" ");
+    // ok: the words are in the paper. near: a close passage exists but the AI changed something. none: not in the paper.
+    function findQuote(ix, quote) {
+      const q = squash(quote).s;
+      if (q.length < 12) return { state: "none", why: "short" };
+      const hit = ix.s.indexOf(q);
+      if (hit >= 0) return { state: "ok", ...quoteSpan(ix, hit, hit + q.length) };
+      // A sentence that runs over a page or column break has a footer, header or figure in the middle of it.
+      // Accepted only when it breaks at a line end and picks up at a line start further on, so two stitched sentences do not pass.
+      for (let k = 0; k < ix.ls.length - 1; k++) {
+        if (!ix.ls[k + 1].bol) continue;
+        const end = ix.start[k + 1], head = Math.min(q.length - 8, 400);
+        for (let len = head; len >= 8; len--) {
+          if (ix.s[end - 1] !== q[len - 1] || !ix.s.startsWith(q.slice(0, len), end - len)) continue;
+          const rest = q.slice(len);
+          for (let j = k + 2; j < ix.ls.length && ix.ls[j].page <= ix.ls[k].page + 1; j++) {
+            if (!ix.ls[j].bol) continue;
+            const moved = ix.ls[j].page !== ix.ls[k].page || ix.ls[j].col !== ix.ls[k].col;
+            if (moved && ix.s.startsWith(rest, ix.start[j])) return { state: "ok", ...joinSpans(quoteSpan(ix, end - len, end), quoteSpan(ix, ix.start[j], ix.start[j] + rest.length)) };
+          }
+        }
+      }
+      // Closest passage: short seeds vote for where to look, then edit distance decides.
+      const votes = new Map(), step = 200;
+      for (let i = 0; i + 7 <= q.length; i += 3) {
+        const seed = q.slice(i, i + 7);
+        for (let p = ix.s.indexOf(seed), n = 0; p >= 0 && n < 40; p = ix.s.indexOf(seed, p + 1), n++) {
+          const b = Math.floor((p - i) / step);
+          votes.set(b, (votes.get(b) || 0) + 1);
+        }
+      }
+      let best = null;
+      [...votes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([b]) => {
+        const lo = Math.max(0, b * step - 60), hi = Math.min(ix.s.length, (b + 1) * step + Math.ceil(q.length * 1.3) + 60);
+        const m = closest(ix.s.slice(lo, hi), q);
+        if (!best || m.err < best.err) best = { err: m.err, from: lo + m.from, to: lo + m.to };
+      });
+      if (!best || best.err > q.length * 0.3) return { state: "none" };
+      // Show whole words, not a passage cut in the middle of one.
+      const word = (pos, by) => { for (let k = 0; k < 20; k++) { const l = ix.lineAt(pos), i = ix.ls[l].sq.at[pos - ix.start[l]] + by, t = ix.ls[l].text; if (!/[\p{L}\p{N}]/u.test(t[i] || "") || pos + by < 0 || pos + by >= ix.s.length) break; pos += by; } return pos; };
+      const from = word(best.from, -1);
+      let to = word(best.to - 1, 1) + 1;
+      for (let e = to; e <= Math.min(ix.s.length, to + 60); e++) if (ix.s[e] !== "." && ix.s[e - 1] !== "." && /[.?!][)\]"”]*$/.test(quoteSpan(ix, from, e).text)) { to = e; break; }
+      const span = quoteSpan(ix, from, to);
+      // What the AI wrote that is not there, so the reader sees the change without comparing two sentences.
+      const has = new Set(words(span.text)), wrote = words(quote).filter((w) => !has.has(w)).slice(0, 8).join(" ");
+      const nums = digitsOf(q) !== digitsOf(ix.s.slice(best.from, best.to));
+      return { state: "near", nums, wrote, err: best.err / q.length, ...span };
+    }
+    // Where in `hay` does something closest to `q` sit? (semi-global edit distance)
+    function closest(hay, q) {
+      const n = hay.length;
+      let cost = new Int32Array(n + 1), from = new Int32Array(n + 1), c2 = new Int32Array(n + 1), f2 = new Int32Array(n + 1);
+      for (let j = 0; j <= n; j++) from[j] = j;
+      for (let i = 1; i <= q.length; i++) {
+        c2[0] = i; f2[0] = 0;
+        for (let j = 1; j <= n; j++) {
+          let c = cost[j - 1] + (q[i - 1] === hay[j - 1] ? 0 : 1), f = from[j - 1];
+          if (cost[j] + 1 < c) { c = cost[j] + 1; f = from[j]; }
+          if (c2[j - 1] + 1 < c) { c = c2[j - 1] + 1; f = f2[j - 1]; }
+          c2[j] = c; f2[j] = f;
+        }
+        [cost, c2] = [c2, cost]; [from, f2] = [f2, from];
+      }
+      let j = 0;
+      for (let k = 1; k <= n; k++) if (cost[k] < cost[j]) j = k;
+      return { err: cost[j], from: from[j], to: Math.max(from[j] + 1, j) };
+    }
+    // Numbers in the AI's sentence that the original words do not contain: a wrong copy, or a conversion the AI did itself.
+    const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, once: 1, twice: 2, half: 0.5 };
+    function numbersIn(text) {
+      const s = String(text || "").normalize("NFKC").replace(/[\u2212\u2013]/g, "-").replace(/(\d)[, \u2009](?=\d{3}(?!\d))/g, "$1");
+      const out = [];
+      // Digits that belong to a name (PHQ-9, GPT-4o, Table 2, p.5) are not claims about size.
+      for (const m of s.matchAll(/(?<![\p{Script=Latin}\d.]|\p{Script=Latin}-)\d+(?:\.\d+)?/gu)) {
+        if (/(?:\b(?:table|fig(?:ure)?|section|sec|eq|appendix|p|pp)\.?|[图表第])\s*$/i.test(s.slice(0, m.index))) continue;
+        out.push(m[0].replace(/^0+(?=\d)/, "").replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""));
+      }
+      return out;
+    }
+    function missingNumbers(text, originals) {
+      const src = originals.join(" ");
+      const have = new Set(numbersIn(src));
+      // Table rows and p-values glue digits to letters or drop the leading zero (p<.001).
+      for (const m of src.normalize("NFKC").replace(/(\d),(?=\d{3})/g, "$1").matchAll(/\d*\.?\d+/g)) have.add(String(Number(m[0])));
+      for (const w of src.toLowerCase().match(/[a-z]+/g) || []) if (NUM_WORDS[w] != null) have.add(String(NUM_WORDS[w]));
+      return [...new Set(numbersIn(text))].filter((n) => !have.has(n) && !have.has(String(Number(n))));
+    }
+    // The whole paper as an index, built once per open paper from the same text items the AI prompt is made of.
+    let quoteIx = null;
+    async function paperQuotes() {
+      if (quoteIx?.doc === pdfDoc) return quoteIx.ix;
+      const doc = pdfDoc, pages = [];
+      for (let n = 1; n <= doc.numPages; n++) {
+        const items = await getText(n), w = pageInfo[n].w;
+        pages.push({ page: n, runs: items.filter((i) => i.str.trim()).map((i) => {
+          const t = pdfjsLib.Util.transform(pageInfo[n].transform, i.transform), size = Math.hypot(t[2], t[3]);
+          return { text: i.str, x: t[4], top: t[5] - size * 0.8, width: i.width, size, col: t[4] > w * 0.45 ? 1 : 0 };
+        }) });
+      }
+      const ctx = document.createElement("canvas").getContext("2d"); ctx.font = "20px serif";
+      const ix = quoteIndex(pages, (t) => ctx.measureText(t).width);
+      if (doc === pdfDoc) quoteIx = { doc, ix };
+      return ix;
+    }
+    const CLAIM_RULES = () => `规则：
+- 拆成一条一条，每条只说一件事，用${lang().name}，关键术语保留英文。
+- 说论文内容的条目，kind 写 paper，quotes 里放 1–2 句支撑它的原句：从全文里逐字照抄，不改写、不翻译、不用省略号拼接，每句 8–45 个词；表格里的数字就照抄那一行。
+- text 里出现的数字，必须在 quotes 里看得到；不要自己换算。
+- 你自己的推断或建议，kind 写 idea，quotes 留空数组。找不到原句支撑的，不要写成 paper。
+只输出 JSON：{"parts":[{"head":"小标题，可以为空","items":[{"kind":"paper","text":"","quotes":[""]}]}]}`;
+    // Tolerates small slips in shape; anything that is not a list of statements comes back as null.
+    function claimParts(text) {
+      const j = parseJson(String(text || ""));
+      const parts = (Array.isArray(j?.parts) ? j.parts : []).map((p) => ({
+        head: String(p?.head || "").trim(),
+        items: (Array.isArray(p?.items) ? p.items : []).filter((i) => i && String(i.text || "").trim()).map((i) => ({
+          id: uid(), kind: i.kind === "idea" ? "idea" : "paper", text: String(i.text).trim(),
+          quotes: (Array.isArray(i.quotes) ? i.quotes : [i.quotes]).map((q) => String(q || "").trim()).filter(Boolean).slice(0, 4)
+        }))
+      })).filter((p) => p.items.length);
+      return parts.length ? parts : null;
+    }
+    // What the paper says about one statement. Nothing here comes from the AI except the words being checked.
+    function checkClaim(ix, item) {
+      if (item.kind === "idea") return { state: "idea", found: [], nums: [] };
+      const found = item.quotes.map((q) => ({ q, ...findQuote(ix, q) }));
+      const real = found.filter((f) => f.text);
+      const nums = real.length ? missingNumbers(item.text, real.map((f) => f.text)) : [];
+      const state = !found.length ? "bare" : found.some((f) => f.state === "none") ? "none" : found.some((f) => f.state === "near") ? "near" : nums.length ? "nums" : "ok";
+      return { state, found, nums };
+    }
+    // Yellow band on the original page. Sized in % of the page, so zooming keeps it in place.
+    function showSource(f) {
+      document.querySelectorAll(".src-band").forEach((d) => d.remove());
+      f.rects.forEach((r) => {
+        const page = wrapOf(r.page)?.querySelector(".page"), info = pageInfo[r.page];
+        if (!page) return;
+        const d = el("div", "src-band");
+        Object.assign(d.style, { left: `${(r.x - 1) / info.w * 100}%`, top: `${r.y / info.h * 100}%`, width: `${(r.w + 2) / info.w * 100}%`, height: `${r.h / info.h * 100}%` });
+        page.append(d);
+      });
+      scrollToPos(f.page, Math.max(0, f.rects[0].y - 120));
+    }
+    function quoteNode(text, item) {
+      const box = el("span", "claim-quote"), nums = new Set(numbersIn(item.text));
+      let at = 0;
+      for (const m of text.matchAll(/\d[\d,]*(?:\.\d+)?%?/g)) {
+        if (!numbersIn(m[0]).some((n) => nums.has(n))) continue;
+        box.append(text.slice(at, m.index), el("mark", "", m[0])); at = m.index + m[0].length;
+      }
+      box.append(text.slice(at));
+      return box;
+    }
+    const allClaims = (parts) => parts.flatMap((p) => p.items);
+    // The list itself: statement, the paper's own words under it, and what does not match.
+    function claimList(parts, onChange, opts = {}) {
+      const root = el("div", "claims"), sum = el("p", "claims-sum", tr("正在对照原文…")), pid = paper?.id;
+      root.append(sum);
+      paperQuotes().then((ix) => {
+        if (paper?.id !== pid) return;
+        const tally = () => {
+          const c = {}; root.querySelectorAll(".claim").forEach((n) => { c[n.dataset.state] = (c[n.dataset.state] || 0) + 1; });
+          const bad = (c.none || 0) + (c.near || 0) + (c.nums || 0) + (c.bare || 0);
+          sum.textContent = [c.ok && `${c.ok} 条的原句找到了`, bad && `${bad} 条有问题`, c.idea && `${c.idea} 条是 AI 的推断`].filter(Boolean).map(tr).join(" · ");
+        };
+        parts.forEach((part) => {
+          if (part.head) root.append(el("h5", "claims-head", part.head));
+          part.items.forEach((item) => {
+            const row = el("div", "claim"), text = el("div", "text claim-text", item.text), src = el("div", "claim-src"), acts = el("div", "claim-acts");
+            row.dataset.id = item.id;
+            const paint = () => {
+              const r = checkClaim(ix, item);
+              row.dataset.state = r.state;
+              src.innerHTML = "";
+              if (r.state === "idea") src.append(el("span", "claim-flag soft", tr("AI 的推断，论文里没这么说")));
+              if (r.state === "bare") src.append(el("span", "claim-flag", tr("AI 没给原句")));
+              r.found.forEach((f) => {
+                const line = el("div", "claim-q");
+                if (f.state === "none") line.append(el("span", "claim-flag", tr("论文里没找到这句")), el("span", "claim-quote gone", f.q));
+                else {
+                  if (f.state === "near") line.append(el("span", "claim-flag", tr(f.nums ? "AI 抄的数字和原文不一样" : "AI 抄的和原文不一样")), f.wrote ? el("span", "claim-wrote", `${tr("AI 写成了")} “${f.wrote}”`) : "", el("br"));
+                  line.append(quoteNode(f.text, item));
+                  const go = el("button", "link", `p.${f.page}`);
+                  go.title = "在原文里看这一句"; go.addEventListener("click", () => showSource(f));
+                  line.append(go);
+                }
+                src.append(line);
+              });
+              if (r.nums.length) src.append(el("span", "claim-flag", tr(`原句里没有：${r.nums.join("、")}`)));
+              acts.innerHTML = "";
+              if (r.found.some((f) => f.rects)) {
+                const ok = el("button", "claim-ok", item.checked ? tr("✓ 核过") : UI === "en" ? "Mark as checked" : "核过");
+                ok.setAttribute("aria-pressed", String(!!item.checked)); ok.title = "你看过原句，觉得这句话站得住";
+                ok.addEventListener("click", () => {
+                  item.checked = !item.checked;
+                  item.src = item.checked ? r.found.filter((f) => f.text).map((f) => ({ page: f.page, text: f.text })) : undefined;
+                  onChange(); paint();
+                });
+                acts.append(ok);
+              }
+              const del = el("button", "", tr("删掉"));
+              del.addEventListener("click", () => { part.items = part.items.filter((x) => x !== item); row.remove(); onChange(); tally(); });
+              acts.append(del);
+            };
+            if (opts.edit !== false) {
+              text.contentEditable = "plaintext-only"; text.setAttribute("role", "textbox"); text.setAttribute("aria-label", "改这一句");
+              text.addEventListener("blur", () => {
+                const v = text.textContent.trim();
+                if (!v) { text.textContent = item.text; return; }
+                if (v === item.text) return;
+                item.text = v; item.checked = false; item.src = undefined; onChange(true); paint(); tally();
+              });
+            }
+            paint(); row.append(text, src, acts); root.append(row);
+          });
+        });
+        tally(); opts.ready?.();
+      }).catch((e) => { sum.textContent = `没能对照原文：${String(e.message || e).slice(0, 60)}`; });
+      return root;
+    }
+    // Plain Markdown: every statement with the paper's words and page, problems spelled out.
+    function claimsMarkdown(ix, parts, only = () => true) {
+      const link = (n) => paper?.pdfUrl ? `[p.${n}](${paper.pdfUrl}#page=${n})` : `p.${n}`;
+      return parts.map((p) => {
+        const rows = p.items.filter(only).map((i) => {
+          const r = checkClaim(ix, i);
+          const notes = [r.state === "idea" && "AI 的推断", r.state === "bare" && "没有原句", r.nums.length && `原句里没有：${r.nums.join("、")}`].filter(Boolean);
+          return `- ${i.text}${notes.length ? `（${notes.join("；")}）` : ""}${r.found.map((f) => f.state === "none" ? `\n  > （论文里没找到这句）${f.q}` : `\n  > ${f.text} — ${link(f.page)}`).join("")}`;
+        });
+        return rows.length ? `${p.head ? `**${p.head}**\n\n` : ""}${rows.join("\n")}` : "";
+      }).filter(Boolean).join("\n\n");
+    }
+    // Reading card: a clip of the original page, its page number, and the statement the reader has checked.
+    async function clipOf(rects, cssW, dpr) {
+      const n = rects[0].page, info = pageInfo[n], ix = await paperQuotes();
+      const y0 = Math.max(0, Math.min(...rects.map((r) => r.y))), y1 = Math.min(info.h, Math.max(...rects.map((r) => r.y + r.h)) + 1);
+      // Follow each line outwards piece by piece; a wide gap is the edge of the column.
+      let x0 = Math.min(...rects.map((r) => r.x)), x1 = Math.max(...rects.map((r) => r.x + r.w));
+      const row = ix.ls.filter((l) => l.page === n && rects.some((r) => Math.abs(l.top + l.size * 0.6 - r.y - r.h / 2) < r.h * 0.4));
+      for (let grew = true; grew;) {
+        grew = false;
+        for (const l of row) {
+          if (l.x > x1 + l.size * 0.9 || l.x + l.width < x0 - l.size * 0.9) continue;
+          if (l.x < x0 - 0.1) { x0 = l.x; grew = true; }
+          if (l.x + l.width > x1 + 0.1) { x1 = l.x + l.width; grew = true; }
+        }
+      }
+      x0 = Math.max(0, x0 - 3); x1 = Math.min(info.w, x1 + 3);
+      const k = Math.min(cssW / (x1 - x0), 2.4), c = document.createElement("canvas");
+      c.width = Math.round((x1 - x0) * k * dpr); c.height = Math.round((y1 - y0) * k * dpr);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      const page = await pdfDoc.getPage(n);
+      await page.render({ canvasContext: ctx, viewport: page.getViewport({ scale: k * dpr, offsetX: -x0 * k * dpr, offsetY: -y0 * k * dpr }) }).promise;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#fff1a8";
+      rects.forEach((r) => ctx.fillRect((r.x - x0) * k * dpr, (r.y - y0) * k * dpr, r.w * k * dpr, r.h * k * dpr));
+      return { canvas: c, w: c.width / dpr, h: c.height / dpr, page: n };
+    }
+    // Like wrapText, but keeps words and numbers whole and never starts a line with closing punctuation.
+    function wrapWords(ctx, text, maxW) {
+      const out = []; let cur = "";
+      for (const t of String(text || "").match(/\s+|[（「『“‘]*(?:[^\s\u2e80-\u9fff\uff00-\uffef“‘]+|[^\s（「『“‘])[，。；：、！？）」』”’]*|[\s\S]/gu) || []) {
+        if (cur && ctx.measureText(cur + t.trimEnd()).width > maxW) { out.push(cur.trimEnd()); cur = t.trimStart(); } else cur += t;
+      }
+      return cur.trim() ? [...out, cur.trimEnd()] : out;
+    }
+    async function readingCard(parts) {
+      const ix = await paperQuotes(), W = 1080, pad = 64, dpr = 2, inner = W - pad * 2;
+      const sans = '-apple-system,"PingFang SC","Hiragino Sans",sans-serif';
+      const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+      const rows = [];
+      for (const item of allClaims(parts).filter((i) => i.checked)) {
+        const clips = [];
+        const groups = [];   // neighbouring lines share one clip
+        checkClaim(ix, item).found.flatMap((x) => x.rects || []).forEach((r) => {
+          const g = groups.find((x) => x.some((o) => o.page === r.page && Math.abs(o.y - r.y) < r.h * 2 && o.x < r.x + r.w + 200 && r.x < o.x + o.w + 200));
+          if (g) g.push(r); else groups.push([r]);
+        });
+        for (const g of groups) clips.push(await clipOf(g, inner, dpr));
+        ctx.font = `28px ${sans}`;
+        if (clips.length) rows.push({ clips, note: wrapWords(ctx, item.text, inner) });
+      }
+      if (!rows.length) return null;
+      ctx.font = `600 34px ${sans}`;
+      const title = wrapWords(ctx, paper?.title || "", inner);
+      const H = pad + title.length * 46 + 36 + rows.reduce((h, r) => h + r.clips.reduce((s, c) => s + c.h + 40, 0) + r.note.length * 44 + 56, 0) + 40;
+      canvas.width = W * dpr; canvas.height = Math.round(H * dpr); ctx.scale(dpr, dpr);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      let y = pad;
+      ctx.fillStyle = "#1d1d1f"; ctx.font = `600 34px ${sans}`;
+      title.forEach((l) => { ctx.fillText(l, pad, y + 30); y += 46; });
+      y += 36;
+      rows.forEach((r) => {
+        r.clips.forEach((c) => {
+          ctx.drawImage(c.canvas, pad, y, c.w, c.h); y += c.h;
+          ctx.fillStyle = "#6e6e73"; ctx.font = `20px ${sans}`; ctx.fillText(`p.${c.page}`, pad, y + 26); y += 40;
+        });
+        ctx.fillStyle = "#1d1d1f"; ctx.font = `28px ${sans}`;
+        r.note.forEach((l) => { ctx.fillText(l, pad, y + 30); y += 44; });
+        y += 56;
+      });
+      ctx.fillStyle = "#6e6e73"; ctx.font = `20px ${sans}`;
+      ctx.fillText(paper?.link || paper?.meta || "", pad, H - 32);
+      return canvas;
+    }
+    async function saveReadingCard(parts) {
+      const c = await readingCard(parts);
+      if (!c) { showToast("先把核对过的条目点成“核过”，它们才会进精读卡。"); return; }
+      const a = document.createElement("a");
+      a.href = c.toDataURL("image/png"); a.download = `${fileName()} 精读卡.png`; a.click();
+    }
+
     // ---------- AI drafts for the finished product (marked as drafts; the reader edits) ----------
+    function claimDraft(k, d) {
+      const meta = el("div", "meta"), edited = el("span", "", d.edited ? "已改过" : "还没改");
+      const keep = (wrote) => { if (wrote) { d.edited = true; edited.textContent = "已改过"; } save(); };
+      const copy = el("button", "link", "复制"); copy.addEventListener("click", async () => copyText(claimsMarkdown(await paperQuotes(), d.parts)));
+      const card = el("button", "link", "存精读卡"); card.title = "把“核过”的条目连同原文截图存成一张图";
+      card.addEventListener("click", () => saveReadingCard(d.parts).catch((e) => showToast(`没成功：${String(e.message || e).slice(0, 60)}`)));
+      const again = el("button", "link", "重写"); again.addEventListener("click", () => { if (!(d.edited || allClaims(d.parts).some((i) => i.checked)) || confirm("重写会盖掉你改过的内容。继续吗？")) makeDraft(k); });
+      meta.append(el("span", "ai-tag", "AI 草稿"), edited, copy, card, again);
+      return [claimList(d.parts, keep), meta];
+    }
     function renderDrafts() {
       const kinds = $("draftKinds"); kinds.innerHTML = "";
       const pref = PURPOSES[purpose().kind]?.draft;
@@ -5623,6 +6034,7 @@ ${await paperText(60000)}`;
       const out = $("draftOut"); out.innerHTML = "";
       const k = state.draftOn && d[state.draftOn] ? state.draftOn : null;
       if (!k) return;
+      if (d[k].parts) { out.append(...claimDraft(k, d[k])); return; }
       const ta = document.createElement("textarea");
       ta.value = d[k].text; ta.setAttribute("aria-label", `${DRAFTS[k]}草稿`);
       ta.addEventListener("input", () => { d[k].text = ta.value; d[k].edited = true; save(); edited.textContent = "已改过"; });
@@ -5635,16 +6047,16 @@ ${await paperText(60000)}`;
     }
     async function draftPrompt(kind) {
       const asks = {
-        questions: "面谈时可以问老师的 4 个问题。每个问题：先一句问题本身（可以直接说出口），再一行“依据 p.N：原文里引出这个问题的地方”，再一行“为什么问”。问题要显示读者真读过、和他自己的方向有关，不要问论文里已经写明的事。",
-        methods: "研究计划里可借的 3 个方法。每条：方法名（原文写法）＋页码；它在本文解决什么；怎么借到读者自己的方向（要具体到数据或实验）；借的时候要注意的局限。",
-        slides: "一份 5 页的论文解读幻灯草稿。每页：标题写成一句结论；2–3 个屏幕上的关键词；“讲稿”1–2 句口语；对应原文页码。最后一页写读后想做什么，联系读者自己的方向。",
-        clinic: "按“可信吗—效果多大—适合我的病人吗”三问写判断草稿。每问 2–3 行，数字必须照抄原文并写页码；没有绝对风险就写“原文没给，不能算 NNT”。"
+        questions: "面谈时可以问老师的 4 个问题。每个问题一个 part：一条是问题本身（可以直接说出口，算 idea），一条是原文里引出这个问题的地方（paper），一条是为什么问（idea）。问题要显示读者真读过、和他自己的方向有关，不要问论文里已经写明的事。",
+        methods: "研究计划里可借的 3 个方法。每个方法一个 part，head 写方法名（原文写法）；分条写：它在本文解决什么；怎么借到读者自己的方向（要具体到数据或实验，算 idea）；借的时候要注意的局限，作者写明的失效条件单独一条。",
+        slides: "一份 5 页的论文解读幻灯草稿。每页一个 part：head 写一句结论；一条是屏幕上的 2–3 个关键词；一两条口语讲稿。最后一页写读后想做什么，联系读者自己的方向。",
+        clinic: "按“可信吗—效果多大—适合我的病人吗”三问写判断草稿。每问一个 part，2–3 条，数字照抄原文；没有绝对风险就写一条“原文没给，不能算 NNT”，算 idea。"
       };
       const p = purpose();
       const mine = [p.answer && `读者自己对目的问题的回答：${p.answer}`, state.recap.q1 && `读者复述：1 ${state.recap.q1} 2 ${state.recap.q2} 3 ${state.recap.q3}`].filter(Boolean).join("\n");
       return `给下面这位读者写一份草稿，他会自己改。${asks[kind]}
 
-要求：用${lang().name}写，关键术语保留英文；只根据原文，引用写“p.页码”；不要编原文没有的数字。纯文本，不要 Markdown 表格。
+${CLAIM_RULES()}
 
 读者：
 ${readerContext() || "（没有提供）"}
@@ -5662,11 +6074,15 @@ ${await paperText(50000)}`;
       btns.forEach((b) => { b.disabled = true; });
       $("draftStatus").textContent = "AI 正在写草稿…";
       try {
-        const out = await askAi(prompt, `You draft material for the reader to edit. Answer in ${lang().en}. Ground every claim in the paper with page numbers.`);
+        const pid = paper?.id, st = state;
+        const out = await askAi(prompt, `You draft material for the reader to edit. Reply with JSON only. Write "text" and "head" in ${lang().en}; copy "quotes" verbatim from the paper.`);
         if (!out) return;
-        state.drafts = state.drafts || {};
-        state.drafts[kind] = { text: out.trim(), at: Date.now(), edited: false };
-        state.draftOn = kind; save();
+        const parts = claimParts(out);
+        // A late answer stays with the paper it was asked about.
+        st.drafts = st.drafts || {};
+        st.drafts[kind] = { ...(parts ? { parts } : { text: out.trim() }), at: Date.now(), edited: false };
+        st.draftOn = kind; writeJson(stateKey(pid), st);
+        if (!parts) showToast("AI 没按条目回答，这份没法逐条对照原文。");
       } catch (e) { showToast(`没成功：${e.message.slice(0, 60)}`); }
       finally { $("draftStatus").textContent = ""; btns.forEach((b) => { b.disabled = false; }); renderDrafts(); }
     }
@@ -6403,7 +6819,8 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         const own = list.filter((i) => i.sources.some((s) => s.paper === p.id));
         const pu = st?.purpose || {}, rc = st?.recap || {};
         const done = [pu.q && `**读前的问题：** ${pu.q}`, pu.answer && `**我的回答：** ${pu.answer}`, rc.q1 && `**问题：** ${rc.q1}`, rc.q2 && `**方法：** ${rc.q2}`, rc.q3 && `**局限：** ${rc.q3}`].filter(Boolean);
-        if (!anns.length && !own.length && !done.length) return;
+        const checked = [...Object.values(st?.drafts || {}), ...(st?.annotations || [])].flatMap((d) => allClaims(d.parts || [])).filter((i) => i.checked && i.src?.length);
+        if (!anns.length && !own.length && !done.length && !checked.length) return;
         const byPage = new Map();
         anns.forEach((a) => {
           const ins = list.find((i) => i.id === a.insight);
@@ -6418,6 +6835,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         });
         const pageLink = (pg) => p.pdfUrl ? `[原文 p.${pg}](${p.pdfUrl}#page=${pg})\n\n` : "";
         let body = (done.length ? `## 读完\n\n${done.join("\n\n")}\n\n` : "") + [...byPage.entries()].map(([pg, items]) => `## p.${pg}\n\n${pageLink(pg)}${items.join("\n\n---\n\n")}`).join("\n\n");
+        if (checked.length) body += `${body ? "\n\n" : ""}## 核过的 AI 草稿\n\n${checked.map((i) => `- ${i.text.replace(/\n/g, " ")}${i.src.map((f) => `\n  > ${f.text} — ${p.pdfUrl ? `[p.${f.page}](${p.pdfUrl}#page=${f.page})` : `p.${f.page}`}`).join("")}`).join("\n")}`;
         if (own.length) body += `${body ? "\n\n" : ""}## 这篇长出来的理解\n\n${own.map((i) => `- ${KIND_NAME[i.kind]}：[[${insightPath(i)}|${i.title}]] · ${i.sources.filter((s) => s.paper === p.id).map((s) => `p.${s.page}`).join("、")}`).join("\n")}`;
         files.push({ path: `论文/${paperFileName(p)}.md`, text: `${head(`title: ${yq(p.title || "未命名论文")}`)}paper: ${yq(paperShort(p))}\nlink: ${yq(p.link || "")}\ntags:\n  - "noesis/页边"\n---\n\n# ${paperShort(p)} · ${p.title || ""}\n\n${body}\n` });
       });
@@ -6446,7 +6864,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         [/\*\*方法：\*\*/g, "**Method:**"], [/\*\*局限：\*\*/g, "**Limits:**"], [/\*\*大白话：\*\*/g, "**Plain words:**"], [/\*\*我的批注：\*\*/g, "**My note:**"],
         [/\*\*问 AI：/g, "**Asked AI: "], [/^\*和上一段：/gm, "*Link to the previous paragraph: "], [/^理解（(连接|概念|方法|局限|悬题)）：/gm, (m, k) => `Insight (${EN_KIND[k]}): `],
         [/\[原文 p\./g, "[Paper p."], [/^## 读完$/gm, "## Done"], [/^## 这篇长出来的理解$/gm, "## Insights from this paper"], [/^- (连接|概念|方法|局限|悬题)：\[\[/gm, (m, k) => `- ${EN_KIND[k]}: [[`],
-        [/^## (和我课题的连接|概念|方法|反例或局限|悬题)$/gm, (m, k) => `## ${EN_KIND[k]}`], [/ · 已答$/gm, " · answered"], [/^# 理解索引$/m, "# Insight index"],
+        [/^## 核过的 AI 草稿$/gm, "## Checked AI statements"], [/^## (和我课题的连接|概念|方法|反例或局限|悬题)$/gm, (m, k) => `## ${EN_KIND[k]}`], [/ · 已答$/gm, " · answered"], [/^# 理解索引$/m, "# Insight index"],
         [/^title: "Noesis 理解索引"$/m, 'title: "Noesis insight index"'], [/^title: "未命名论文"$/m, 'title: "Untitled paper"'], [/^kind: "(和我课题的连接|概念|方法|反例或局限|悬题)"$/m, (m, k) => `kind: "${EN_KIND[k]}"`],
         [/^ {2}- "noesis\/页边"$/m, '  - "noesis/margin"'], [/^ {2}- "noesis\/理解"$/m, '  - "noesis/insight"'], [/^## 来源$/m, "## Sources"], [/^## 跨篇结论$/m, "## Cross-paper claim"], [/^- 相反：/gm, "- Contradicts: "], [/^- 支持：/gm, "- Supports: "]];
       let text = f.text;
