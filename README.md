@@ -168,7 +168,7 @@ Then open http://localhost:8000.
 
 - Heading and caption detection is heuristic. Unusual layouts may miss a section or crop a figure loosely.
 - Some sites block loading their PDFs from another page. Download the file and upload it instead.
-- Saving to Obsidian uses an `obsidian://` link, so very long notes may be cut off. Use **Download .md** for those.
+- **存到 Obsidian** uses an `obsidian://` link, so very long notes may be cut off; use **Download .md** for those. It never replaces a note: if one with the same name exists, Obsidian saves a new one beside it ("name 1"). To update a note in place, use **存成笔记**.
 
 ## Changelog
 

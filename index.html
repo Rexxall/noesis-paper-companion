@@ -3465,8 +3465,8 @@ ${state.interview.questions.map((q, i) => `**问：** ${q}\n\n**答：** ${state
       const params = new URLSearchParams();
       if (vault) params.set("vault", vault);
       params.set("file", `${folder ? `${folder}/` : ""}${fileName()}`);
+      // No "overwrite": when the note exists Obsidian then makes a new one beside it ("name 1"), and the reader's own edits stay.
       params.set("content", md);
-      params.set("overwrite", "true");
       // URLSearchParams writes spaces as "+", which Obsidian keeps literally.
       location.href = `obsidian://new?${params.toString().replace(/\+/g, "%20")}`;
     }
@@ -8326,7 +8326,7 @@ ${text.slice(0, 2400)}
           const params = new URLSearchParams();
           if (vault) params.set("vault", vault);
           params.set("file", `${folder ? `${folder}/` : ""}${mdName()}`);
-          params.set("content", md); params.set("overwrite", "true");
+          params.set("content", md);   // never "overwrite", as in toObsidian
           copyText(md, "结论卡已复制，正在打开 Obsidian…");
           location.href = `obsidian://new?${params.toString().replace(/\+/g, "%20")}`;
         }
