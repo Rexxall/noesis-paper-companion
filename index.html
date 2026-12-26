@@ -1679,6 +1679,7 @@
       [/^问 AI：/, "Asked AI: "], [/^删除这条理解？\n/, "Delete this insight?\n"], [/^大白话 p\.(\d+)$/, "Plain words p.$1"],
       [/^已记成术语，全文 (\d+) 处已标出。$/, "Saved as a term; marked $1 places in the paper."], [/^翻译中断：/, "Translation stopped: "], [/^语音识别中断：/, "Speech recognition stopped: "],
       [/^已下载 (\d+) 个文件的压缩包，解压到你的笔记文件夹。$/, "Downloaded a zip of $1 files; unzip it into your notes folder."],
+      [/^有 (\d+) 个旧笔记读不出来，没有改动它们，其余已写好。稍后再存一次：/, "$1 existing notes couldn't be read, so they were left alone; the rest are saved. Save again later:"],
       [/^已写进 (.+)：(\d+) 个文件。按住 ⌥ 点可以换文件夹。$/, "Wrote $2 files to $1. ⌥-click to change the folder."],
       [/^已导出 (\d+) 篇论文的数据（不含 API key 和上传的 PDF）。$/, "Exported data for $1 papers (no API keys or uploaded PDFs)."],
       [/^导入 (\d+) 篇论文。同一篇论文的批注、术语和复述会被备份里的内容覆盖。继续吗？$/, "Import $1 papers? Notes, terms and recaps for the same paper will be replaced by the backup."],
@@ -6896,12 +6897,26 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
     const day = (iso) => (iso ? new Date(iso) : new Date()).toLocaleDateString("sv-SE");
     // Cut a long title at a word boundary so file names don't end mid-word.
     const clip = (t, max) => { const s = safeName(t, 200); if (s.length <= max) return s; const cut = s.slice(0, max); return (cut.lastIndexOf(" ") > max * 0.6 ? cut.slice(0, cut.lastIndexOf(" ")) : cut).trim(); };
-    function paperFileName(p) { return `${safeName(paperShort(p), 20)} ${clip(p.title, 50)}`; }
+    function plainPaperName(p) { return `${safeName(paperShort(p), 20)} ${clip(p.title, 50)}`; }
     const ITHACA_KEY = "noesis.reader.v11.ithacaExport";
     const ithacaOn = () => localStorage.getItem(ITHACA_KEY) === "1";
-    function insightPath(i) { return `理解/${KIND_NAME[i.kind]}/${safeName(i.title)}`; }
+    // Titles that differ only in characters a file name can't hold would land in one file. The oldest keeps the plain
+    // name it has always had; the others get the end of their id. Upper and lower case count as the same (macOS, Windows).
+    function fileNames(items, nameOf, bornAt) {
+      const used = new Set(), out = new Map();
+      [...items].sort((a, b) => String(bornAt(a) || "").localeCompare(String(bornAt(b) || "")) || String(a.id).localeCompare(String(b.id))).forEach((x) => {
+        const plain = nameOf(x), key = (s) => s.normalize("NFC").toLowerCase(), id = safeName(x.id, 200);
+        let name = plain;
+        for (let n = 6; used.has(key(name)); n += 6) name = n < id.length + 6 ? `${plain} ${id.slice(-n)}` : `${plain} ${id} ${n}`;
+        used.add(key(name)); out.set(x.id, name);
+      });
+      return out;
+    }
     function buildExport(onlyId) {
       const files = [];
+      const paperNames = fileNames(library(), plainPaperName, (p) => p.addedAt);
+      const insightNames = fileNames(insights(), (i) => `理解/${KIND_NAME[i.kind]}/${safeName(i.title)}`, (i) => i.created);
+      const paperFileName = (p) => paperNames.get(p.id), insightPath = (i) => insightNames.get(i.id);
       const sp = (s) => (s.page ? `${s.short} p.${s.page}` : s.short);
       const today = day();
       const list = insights();
@@ -6983,15 +6998,18 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
     async function writePath(dir, path, text) {
       const parts = path.split("/"), name = parts[parts.length - 1];
       for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d, { create: true });
-      let old = null;
-      try { old = await (await (await dir.getFileHandle(name)).getFile()).text(); } catch {}
+      let handle = null, old = null;
+      try { handle = await dir.getFileHandle(name); } catch (e) { if (e?.name !== "NotFoundError") throw e; }
+      // The note is there but can't be read right now: writing would lose what the reader added to it, so leave it.
+      if (handle) try { old = await (await handle.getFile()).text(); } catch (e) { console.warn(path, e); return false; }
       const next = old == null ? managed(text) : mergeManaged(old, text);
-      if (next === old) return;
+      if (next === old) return true;
       const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
       await w.write(next); await w.close();
+      return true;
     }
     async function exportMarkdown(e, onlyId) {
-      const files = buildExport(onlyId);
+      let files = buildExport(onlyId);
       if (!files.length) { showToast("还没有批注或理解可以导出。"); return; }
       if (window.showDirectoryPicker) {
         try {
@@ -7002,12 +7020,16 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
             dir = await window.showDirectoryPicker({ id: "noesis-export", mode: "readwrite" });
             await kvPut("exportDir", dir).catch(() => {});
           }
-          for (const f of files) await writePath(dir, f.path, f.text);
+          const skipped = [];
+          for (const f of files) if (!await writePath(dir, f.path, f.text)) skipped.push(f.path);
+          if (skipped.length) { alert(`有 ${skipped.length} 个旧笔记读不出来，没有改动它们，其余已写好。稍后再存一次：\n${skipped.join("\n")}`); return; }
           if (onlyId) track(onlyId, "saved");
           showToast(`已写进 ${dir.name}：${files.length} 个文件。按住 ⌥ 点可以换文件夹。`);
           return;
         } catch (err) { if (err?.name === "AbortError") return; console.warn(err); }
       }
+      // The index lists every paper's insights; a zip of one paper is something people pass on.
+      if (onlyId) files = files.filter((f) => !/\/INDEX\.md$/.test(f.path));
       downloadZip(files, `noesis-${day()}.zip`);
       showToast(`已下载 ${files.length} 个文件的压缩包，解压到你的笔记文件夹。`);
     }
