@@ -1685,7 +1685,7 @@
       [/^导入 (\d+) 篇论文。同一篇论文的批注、术语和复述会被备份里的内容覆盖。继续吗？$/, "Import $1 papers? Notes, terms and recaps for the same paper will be replaced by the backup."],
       [/^(.+) 这次没成功（(.*)），已改用 (.+)。$/, "$1 failed this time ($2); switched to $3."],
       [/^知识包已导入：(\d+) 个概念（新增 (\d+)）、(\d+) 篇论文/, "Knowledge pack imported: $1 concepts ($2 new), $3 papers"],
-      [/^导入完成。/, "Import done. "],
+      [/^导入完成。/, "Import done. "], [/“其他服务”的地址和模型没有换：这台设备填的 key 是给现在这个地址的。/, " The \"Other service\" address and model were not changed: the key on this device belongs to the current address."],
       [/^上次 (\S+)：读缓存 (.+?) · 写缓存 (.+?) · 新输入 (.+?) · 输出 (.+?) tokens · ([\d.]+) 秒/, "Last $1: cache read $2 · cache write $3 · new input $4 · output $5 tokens · $6 s"],
       [/^这篇留下的 · (\d+) 条批注(?: · (\d+) 条理解)?$/, (m, a, b) => `What this paper left · ${a} notes${b ? ` · ${b} insights` : ""}`],
       [/^现在用 /, "Now using "], [/；划句解释、翻译、查词用 Haiku/, "; Haiku for selections, translation and lookups"], [/；出错自动换 (.+?)(?=\. Keys|。key)/, (m, a) => `; on errors it falls back to ${a.split("、").map(tr).join(", ")}`],
@@ -3599,13 +3599,18 @@ ${state.interview.questions.map((q, i) => `**问：** ${q}\n\n**答：** ${state
       if (st.provider) $("providerInput").value = st.provider;
       if (st.provider && !$("providerInput").querySelector(`option[value="${st.provider}"]`)) $("providerInput").value = "auto";
       if (st.claudeModel) $("claudeModel").value = st.claudeModel;
-      if (st.model && !/^(claude|deepseek|gpt)-/.test(st.model)) $("modelInput").value = st.model;
-      if (st.base != null) $("baseInput").value = st.base;
+      // A key belongs to the address it was entered for. With one already here, a backup may not point it somewhere else.
+      const site = (u) => String(u || "").trim().replace(/\/+$/, "").toLowerCase();
+      const keepService = !!keyOf("custom") && st.base != null && site(st.base) !== site($("baseInput").value);
+      if (!keepService) {
+        if (st.model && !/^(claude|deepseek|gpt)-/.test(st.model)) $("modelInput").value = st.model;
+        if (st.base != null) $("baseInput").value = st.base;
+      }
       if (st.vault != null) $("vaultInput").value = st.vault;
       if (st.folder != null) $("folderInput").value = st.folder;
       $("saveSettings").click();
       const uploads = (data.library || []).filter((p) => p.source === "upload").length;
-      showToast(`导入完成。${uploads ? `${uploads} 篇是上传的 PDF，需要在这台设备上重新上传。` : ""}`);
+      showToast(`导入完成。${uploads ? `${uploads} 篇是上传的 PDF，需要在这台设备上重新上传。` : ""}${keepService ? "“其他服务”的地址和模型没有换：这台设备填的 key 是给现在这个地址的。" : ""}`);
       renderLibrary(); renderPacks();
       if (paper) openPaper(paper.id);
     }
