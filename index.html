@@ -7214,6 +7214,13 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         xpRaw = readRaw(XP_KEY); S = { ...blank(), ...readJson(XP_KEY, {}) };
         const known = !!S.xid; if (!known) S.xid = `q${uid()}`;
         for (const p of Object.values(S.passages)) { delete p.plainWait; if (p.tr === "…") p.tr = ""; }   // a request cut off by closing the page
+        // An older version ran out of letters and wrote "Wundefined"; give that passage a real label, in the claim and table too.
+        for (const p of Object.values(S.passages)) if (/undefined$/.test(p.cite || "")) {
+          const old = `[${p.cite}]`, base = p.cite.replace(/undefined$/, "");
+          p.cite = ""; p.cite = freeCite(base);
+          S.claim = S.claim.split(old).join(`[${p.cite}]`);
+          for (const row of Object.values(S.cells)) for (const k of Object.keys(row)) if (typeof row[k] === "string") row[k] = row[k].split(old).join(`[${p.cite}]`);
+        }
         xpKept = known ? JSON.stringify(S) : "";
       };
       // A tab that changed nothing never writes its old copy back; changes to the same question are merged.
@@ -7808,13 +7815,13 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       }
       const sentences = (text) => {
         const out = []; let start = 0;
-        const re = /(?:[。！？!?；;]+|\n+|\.(?=\s|$))(?:\s*\[[A-Za-z]{1,3}\d{0,4}[a-z]?\])*/g;   // a citation right after the full stop belongs to that sentence
+        const re = /(?:[。！？!?；;]+|\n+|\.(?=\s|$))(?:\s*\[[A-Za-z]{1,3}\d{0,4}[a-z]{0,2}\])*/g;   // a citation right after the full stop belongs to that sentence
         let m;
         while ((m = re.exec(text))) { out.push({ a: start, b: m.index + m[0].length }); start = m.index + m[0].length; }
         if (start < text.length) out.push({ a: start, b: text.length });
         return out.map((r) => ({ ...r, t: text.slice(r.a, r.b) })).filter((r) => r.t.replace(/\[[^\]]+\]/g, "").trim().length > 1);
       };
-      const CITE_RE = /\[([A-Za-z]{1,3}\d{0,4}[a-z]?)\]/g;
+      const CITE_RE = /\[([A-Za-z]{1,3}\d{0,4}[a-z]{0,2})\]/g;
       const citeMap = () => { const m = {}; for (const p of Object.values(S.passages)) if (p.cite && p.v) m[p.cite] = p; return m; };
       function localCheck() {
         const items = [], cm = citeMap();
@@ -7878,6 +7885,12 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
       }
 
       // ---------- judging ----------
+      // W, Wb … Wz, Waa, Wab …: one web page has no page numbers, so all its passages share one base.
+      function freeCite(base) {
+        const taken = new Set(Object.values(S.passages).map((x) => x.cite).filter(Boolean)), abc = "abcdefghijklmnopqrstuvwxyz";
+        for (const tail of ["", ...abc.slice(1), ...[...abc].flatMap((a) => [...abc].map((b) => a + b))]) if (!taken.has(base + tail)) return base + tail;
+        for (let n = 1; ; n++) if (!taken.has(`${base}${n}`)) return `${base}${n}`;
+      }
       function setVerdict(id, v) {
         const p = S.passages[id]; if (!p) return;
         p.v = p.v === v ? "" : v;
@@ -7885,10 +7898,7 @@ ${last ? `\n上一版大白话读者说没讲通，换个角度、用更具体�
         if ((p.v === "s" || p.v === "x") && !p.cite) {
           const d = docOf(p.doc);
           const base = `${d.tag}${p.page || ""}`;
-          const taken = new Set(Object.values(S.passages).map((x) => x.cite).filter(Boolean));
-          let c = base, k = 1;
-          while (taken.has(c)) c = base + "bcdefghij"[k++ - 1];
-          p.cite = c;
+          p.cite = freeCite(base);
         }
         if (S.checks) S.checks.stale = true;
         persist();
@@ -8193,7 +8203,7 @@ ${text.slice(0, 2400)}
         if (!text.trim()) return null;
         const cm = citeMap();
         const bad = new Set((S.checks && !S.checks.stale && S.checks.claim === S.claim ? S.checks.items : []).filter((i) => i.si != null).map((i) => i.si));
-        const fmt = (t) => esc(t).replace(/\[([A-Za-z]{1,3}\d{0,4}[a-z]?)\]/g, (m, c) => `<span class="xp-fn${cm[c] ? "" : " bad"}">${c}</span>`);
+        const fmt = (t) => esc(t).replace(/\[([A-Za-z]{1,3}\d{0,4}[a-z]{0,2})\]/g, (m, c) => `<span class="xp-fn${cm[c] ? "" : " bad"}">${c}</span>`);
         const sents = sentences(text);
         let out = "", at = 0;
         sents.forEach((s, si) => {
