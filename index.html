@@ -5377,6 +5377,7 @@ ${pk.letter?.body ? `<h2>首联信草稿</h2><div class="letter">${esc(pk.letter
     // ---------- no API key: copy the prompt, paste the reply back ----------
     let relayResolve = null;
     function relay(prompt) {
+      if (relayResolve) closeRelay(null);   // one at a time: the request that was waiting ends as cancelled
       return new Promise((resolve) => {
         relayResolve = resolve;
         $("relayText").value = "";
