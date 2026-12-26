@@ -1982,6 +1982,7 @@
     async function openPaper(id) {
       const p = library().find((x) => x.id === id);
       if (!p) return;
+      loadToken++; posArmed = false; clearTimeout(posTimer);   // the previous paper's download and scroll position end here
       paper = { ...p };
       state = loadState(id);
       localStorage.setItem(CURRENT_KEY, id);
@@ -1997,7 +1998,8 @@
       setPass(state.pass, false);
       buildTermRegex();
       if (p.source === "upload") {
-        const bytes = await idbGet(id).catch(() => null);
+        const token = loadToken, bytes = await idbGet(id).catch(() => null);
+        if (token !== loadToken) return;
         if (!bytes) { showMissingPdf(id); return; }
         await loadPdf({ data: new Uint8Array(bytes) });
       } else if (!p.pdfUrl) {
@@ -2067,7 +2069,7 @@
         currentPage = resume ? resume.page : 1;
         userZoomed = false;
         buildPages();
-        renderAll();
+        renderAll(); renderDrafts();
         if (resume) scrollToPos(resume.page, resume.top || 0, false);
         lastSec = -2; slipFor = null;
         showEcho(!!resume);
@@ -5980,6 +5982,7 @@ ${await paperText(60000)}`;
     function claimList(parts, onChange, opts = {}) {
       const root = el("div", "claims"), sum = el("p", "claims-sum", tr("正在对照原文…")), pid = paper?.id;
       root.append(sum);
+      if (!pdfDoc || docPaper !== pid) return root;   // this paper's pages are not in yet; loadPdf draws the list again
       paperQuotes().then((ix) => {
         if (paper?.id !== pid) return;
         const tally = () => {
